@@ -15,6 +15,7 @@ import dlDashboardRouter from "./dlDashboard";
 import dlReportsRouter from "./dlReports";
 import dlStatsRouter from "./dlStats";
 import datapathAIRouter from "./datapathAI";
+import datapathProgressRouter from "./datapathProgress";
 
 const router: IRouter = Router();
 
@@ -34,5 +35,6 @@ router.use(dlDashboardRouter);
 router.use(dlReportsRouter);
 router.use(dlStatsRouter);
 router.use("/datapath", datapathAIRouter);
+router.use("/datapath", datapathProgressRouter);
 
 export default router;

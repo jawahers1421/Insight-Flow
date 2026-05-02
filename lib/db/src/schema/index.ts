@@ -11,3 +11,4 @@ export * from "./dlAnalyses";
 export * from "./dlInsights";
 export * from "./dlReports";
 export * from "./dlDashboardConfigs";
+export * from "./datapathProgress";

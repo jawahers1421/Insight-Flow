@@ -258,6 +258,7 @@ function ModuleLessons({
   moduleId: string; pathId: string; moduleTitleEn: string; moduleTitleAr: string; isAr: boolean;
 }) {
   const [, navigate] = useLocation();
+  const { gameState } = useGameState();
   const moduleLessons = getLessonsForModule(moduleId);
 
   if (moduleLessons.length === 0) {
@@ -280,12 +281,23 @@ function ModuleLessons({
     );
   }
 
+  const completedCount = moduleLessons.filter((l) => gameState.completedLessons.includes(l.id)).length;
+
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-extrabold">{isAr ? moduleTitleAr : moduleTitleEn}</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-2xl font-extrabold">{isAr ? moduleTitleAr : moduleTitleEn}</h1>
+        {completedCount > 0 && (
+          <span className="text-xs font-semibold text-accent bg-accent/10 px-2.5 py-1 rounded-full border border-accent/20">
+            {completedCount}/{moduleLessons.length} {isAr ? "مكتمل" : "done"}
+          </span>
+        )}
+      </div>
       <p className="text-muted-foreground text-sm">{moduleLessons.length} {isAr ? "دروس" : "lessons"}</p>
       <div className="space-y-3">
-        {moduleLessons.map((lesson, i) => (
+        {moduleLessons.map((lesson, i) => {
+          const isDone = gameState.completedLessons.includes(lesson.id);
+          return (
           <motion.button
             key={lesson.id}
             initial={{ opacity: 0, y: 12 }}
@@ -293,10 +305,16 @@ function ModuleLessons({
             transition={{ delay: i * 0.06 }}
             whileHover={{ scale: 1.015 }}
             onClick={() => navigate(`/lesson/${pathId}/${moduleId}/${lesson.id}`)}
-            className="w-full text-left p-4 rounded-xl border border-border/60 bg-card hover:border-primary/40 hover:bg-primary/5 transition-all flex items-center gap-4"
+            className={`w-full text-left p-4 rounded-xl border transition-all flex items-center gap-4 ${
+              isDone
+                ? "border-accent/40 bg-accent/5 hover:border-accent/60"
+                : "border-border/60 bg-card hover:border-primary/40 hover:bg-primary/5"
+            }`}
           >
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center font-bold text-white text-sm flex-shrink-0">
-              {lesson.order}
+            <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-white text-sm flex-shrink-0 ${
+              isDone ? "bg-accent" : "bg-gradient-to-br from-primary to-secondary"
+            }`}>
+              {isDone ? "✓" : lesson.order}
             </div>
             <div className="flex-1">
               <p className="font-semibold text-sm">{isAr ? lesson.titleAr : lesson.titleEn}</p>
@@ -304,7 +322,8 @@ function ModuleLessons({
             </div>
             <span className="text-muted-foreground text-lg">→</span>
           </motion.button>
-        ))}
+        );
+        })}
       </div>
       <button
         onClick={() => navigate("/paths")}
@@ -321,7 +340,7 @@ function ModuleLessons({
 function LessonViewer({ lesson, isAr }: { lesson: Lesson; isAr: boolean }) {
   const [, navigate] = useLocation();
   const { t } = useTranslation();
-  const { addXp, gameState } = useGameState();
+  const { completeLesson, gameState } = useGameState();
   const [stepIndex, setStepIndex] = useState(0);
   const [quizPassed, setQuizPassed] = useState(false);
   const [completed, setCompleted] = useState(false);
@@ -330,12 +349,12 @@ function LessonViewer({ lesson, isAr }: { lesson: Lesson; isAr: boolean }) {
   const isLast = stepIndex === lesson.steps.length - 1;
   const isQuizStep = step.type === "quiz";
   const canAdvance = !isQuizStep || quizPassed;
-  const alreadyDone = gameState.completedChallenges.includes("lesson-" + lesson.id);
+  const alreadyDone = gameState.completedLessons.includes(lesson.id);
 
   const handleNext = () => {
     if (isLast) {
       if (!alreadyDone) {
-        addXp(lesson.xpReward);
+        completeLesson(lesson.id, lesson.xpReward);
       }
       setCompleted(true);
     } else {
