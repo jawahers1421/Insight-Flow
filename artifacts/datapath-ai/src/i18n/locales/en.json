@@ -1,0 +1,93 @@
+{
+  "appName": "DataPath AI",
+  "tagline": "Level up your data skills",
+  "nav": {
+    "home": "Home",
+    "paths": "Learning Paths",
+    "challenges": "Challenges",
+    "lab": "Python Lab",
+    "assistant": "AI Buddy"
+  },
+  "home": {
+    "hero": "Become a Data Master",
+    "heroSub": "Learn data skills through fun challenges, hands-on coding, and AI mentorship.",
+    "startBtn": "Start Learning",
+    "analyzeCard": "Data Analyst",
+    "analyzeDesc": "Become a Data Wizard",
+    "engineerCard": "Data Engineer",
+    "engineerDesc": "Build Data Systems",
+    "yourProgress": "Your Progress",
+    "level": "Level",
+    "xp": "XP",
+    "streak": "Day Streak",
+    "badges": "Badges"
+  },
+  "paths": {
+    "title": "Choose Your Path",
+    "analyst": "Data Analyst",
+    "analystDesc": "Master data analysis, visualization, and storytelling with Python and pandas.",
+    "engineer": "Data Engineer",
+    "engineerDesc": "Build pipelines, manage databases, and architect data systems.",
+    "chooseBtn": "Choose Path",
+    "locked": "Complete previous levels to unlock",
+    "module": "Module",
+    "lessons": "lessons"
+  },
+  "challenges": {
+    "title": "Challenges",
+    "level": "Level",
+    "mission": "Mission",
+    "reward": "Reward",
+    "xp": "XP",
+    "badge": "Badge",
+    "start": "Start Challenge",
+    "completed": "Completed",
+    "locked": "Locked",
+    "hint": "Hint",
+    "submit": "Submit Answer",
+    "correct": "Correct! Well done!",
+    "wrong": "Not quite. Try again!",
+    "celebrate": "You earned"
+  },
+  "lab": {
+    "title": "Python Lab",
+    "subtitle": "Write and run Python code right in your browser",
+    "run": "Run Code",
+    "running": "Running...",
+    "output": "Output",
+    "aiCoach": "AI Coach",
+    "clearOutput": "Clear",
+    "examples": "Examples",
+    "loading": "Loading Python engine...",
+    "ready": "Python ready!",
+    "error": "Error"
+  },
+  "assistant": {
+    "title": "Data Buddy",
+    "subtitle": "Your AI learning companion",
+    "placeholder": "Ask me anything about data...",
+    "send": "Send",
+    "thinking": "Thinking...",
+    "greeting": "Hey there! I'm Data Buddy, your AI learning companion. Ask me anything about data analysis, Python, or your challenges!",
+    "hints": "Need a hint?",
+    "explain": "Explain this",
+    "fix": "Fix my code"
+  },
+  "gamification": {
+    "levelUp": "Level Up!",
+    "newBadge": "New Badge Unlocked!",
+    "xpEarned": "XP Earned",
+    "streakContinue": "Keep your streak going!",
+    "progress": "Progress"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try Again",
+    "back": "Back",
+    "next": "Next",
+    "skip": "Skip",
+    "close": "Close",
+    "switchLang": "العربية"
+  }
+}

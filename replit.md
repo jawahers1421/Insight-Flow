@@ -1,11 +1,12 @@
-# InsightFlow + DataLens Hub — Bilingual AI Analytics Platform
+# InsightFlow + DataLens Hub + DataPath AI — Bilingual AI Analytics Platform
 
 ## Overview
 
-Two products in one monorepo:
+Three products in one monorepo:
 
 1. **InsightFlow** — Bilingual (Arabic/English) analytics dashboard builder with CSV upload, AI insights, and Recharts charts.
 2. **DataLens Hub** — AI-powered data analytics SaaS with 5 AI agents (Clean, Analyze, Visualize, Insight, Report), NL query, auto-dashboards, and PDF reports.
+3. **DataPath AI** — Gamified bilingual (AR/EN) data science learning platform with XP system, Python Lab (Pyodide), AI mentor, 10 challenges, and learning paths.
 
 ## Stack
 
