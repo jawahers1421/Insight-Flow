@@ -16,6 +16,8 @@
     "subtitle": "Upload your CSV data and let AI agents analyze, visualize, and generate insights automatically.",
     "uploadCta": "Upload Dataset",
     "viewDatasets": "View Datasets",
+    "recentActivity": "Recent dataset activity",
+    "viewAll": "View All",
     "stats": {
       "totalDatasets": "Total Datasets",
       "analyzed": "Analyzed",
@@ -26,6 +28,7 @@
   },
   "upload": {
     "title": "Upload Dataset",
+    "subtitle": "Upload your data and let our AI agents analyze it.",
     "dropzone": "Drag & drop a CSV file here, or click to browse",
     "dropzoneActive": "Drop your CSV file here",
     "supported": "Supports CSV files up to 50MB",
@@ -36,19 +39,26 @@
     "submit": "Upload & Process",
     "success": "Dataset uploaded successfully",
     "error": "Failed to upload dataset",
+    "csvOnly": "Only CSV files are supported",
+    "parseFailed": "Failed to parse CSV",
     "preview": "Data Preview",
+    "firstRows": "First 10 rows",
     "rows": "rows",
     "columns": "columns"
   },
   "datasets": {
     "title": "Your Datasets",
+    "subtitle": "Manage your uploaded data and view analysis results.",
     "empty": "No datasets yet. Upload a CSV to get started.",
+    "notFound": "No datasets found",
     "analyze": "Analyze",
     "analyzing": "Analyzing...",
     "delete": "Delete",
     "viewDashboard": "Dashboard",
     "viewInsights": "Insights",
     "viewReport": "Report",
+    "statusLabel": "Status",
+    "notFoundDetail": "Dataset not found",
     "status": {
       "uploading": "Uploading",
       "ready": "Ready",
@@ -70,6 +80,7 @@
     "title": "AI Analysis",
     "runAnalysis": "Run AI Analysis",
     "running": "Agents working...",
+    "agentsReady": "Our 5 AI agents are ready to process your dataset.",
     "cleaningAgent": "Agent 1: Cleaning Data",
     "analyzeAgent": "Agent 2: Statistical Analysis",
     "visualizeAgent": "Agent 3: Building Visualizations",
@@ -78,8 +89,16 @@
     "done": "Analysis complete",
     "kpis": "Key Performance Indicators",
     "correlations": "Correlations",
+    "correlationsDesc": "Strongest relationships in your data",
+    "noCorrelations": "No significant correlations found.",
     "anomalies": "Anomalies Detected",
+    "anomaliesDesc": "Data points outside expected patterns",
+    "noAnomalies": "No significant anomalies detected.",
     "qualityScore": "Data Quality Score",
+    "scoreLabel": "Score",
+    "needsAttention": "Needs attention",
+    "executiveSummary": "Executive Summary",
+    "cleaningReport": "Cleaning Report",
     "noData": "No analysis yet. Run AI analysis to see results."
   },
   "dashboard": {
@@ -137,6 +156,8 @@
     "language": "Language",
     "english": "English",
     "arabic": "Arabic",
-    "selectDataset": "Select Dataset"
+    "selectDataset": "Select Dataset",
+    "viewAll": "View All",
+    "success": "Done"
   }
 }

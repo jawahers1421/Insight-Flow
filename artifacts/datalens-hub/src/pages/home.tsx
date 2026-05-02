@@ -119,10 +119,10 @@ export default function Home() {
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <div className="space-y-1">
               <CardTitle>{t("nav.datasets")}</CardTitle>
-              <CardDescription>Recent dataset activity</CardDescription>
+              <CardDescription>{t("home.recentActivity")}</CardDescription>
             </div>
             <Link href="/datasets">
-              <Button variant="ghost" size="sm">{t("common.viewAll", "View All")}</Button>
+              <Button variant="ghost" size="sm">{t("home.viewAll")}</Button>
             </Link>
           </CardHeader>
           <CardContent>

@@ -35,7 +35,7 @@ export default function DatasetsList() {
     e.stopPropagation();
     if (confirm(t("common.confirm"))) {
       try {
-        await deleteDataset.mutateAsync({ id });
+        await deleteDataset.mutateAsync({ dlId: id });
         toast.success(t("common.success", "Dataset deleted"));
         queryClient.invalidateQueries({ queryKey: getDlListDatasetsQueryKey() });
       } catch (error) {
@@ -62,7 +62,7 @@ export default function DatasetsList() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{t("datasets.title")}</h1>
-          <p className="text-muted-foreground mt-1">Manage your uploaded data and view analysis results.</p>
+          <p className="text-muted-foreground mt-1">{t("datasets.subtitle")}</p>
         </div>
         <Link href="/upload">
           <Button>{t("home.uploadCta")}</Button>
@@ -93,7 +93,7 @@ export default function DatasetsList() {
         ) : datasets?.length === 0 ? (
           <div className="col-span-full py-16 text-center border-2 border-dashed rounded-xl bg-muted/20">
             <Database className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-            <h3 className="text-lg font-medium mb-1">No datasets found</h3>
+            <h3 className="text-lg font-medium mb-1">{t("datasets.notFound")}</h3>
             <p className="text-muted-foreground mb-4">{t("datasets.empty")}</p>
             <Link href="/upload">
               <Button>{t("home.uploadCta")}</Button>
@@ -138,7 +138,7 @@ export default function DatasetsList() {
                 
                 <div className="mt-auto pt-4 border-t flex flex-col gap-4">
                   <div className="flex items-center justify-between">
-                    <div className="text-sm font-medium text-muted-foreground">Status</div>
+                    <div className="text-sm font-medium text-muted-foreground">{t("datasets.statusLabel")}</div>
                     {getStatusBadge(dataset.analysisStatus)}
                   </div>
                   

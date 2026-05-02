@@ -53,7 +53,7 @@ export default function DatasetDetail() {
   }
 
   if (!dataset) {
-    return <div>Dataset not found</div>;
+    return <div>{t("datasets.notFoundDetail")}</div>;
   }
 
   const tabs = [

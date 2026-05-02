@@ -36,7 +36,7 @@ export default function Upload() {
     if (!selectedFile) return;
     
     if (!selectedFile.name.endsWith(".csv")) {
-      toast.error(t("upload.error"), { description: "Only CSV files are supported" });
+      toast.error(t("upload.error"), { description: t("upload.csvOnly") });
       return;
     }
 
@@ -61,7 +61,7 @@ export default function Upload() {
         setIsParsing(false);
       },
       error: (error) => {
-        toast.error("Failed to parse CSV", { description: error.message });
+        toast.error(t("upload.parseFailed"), { description: error.message });
         setIsParsing(false);
       }
     });
@@ -123,7 +123,7 @@ export default function Upload() {
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight">{t("upload.title")}</h1>
         <p className="text-muted-foreground">
-          Upload your data and let our AI agents analyze it.
+          {t("upload.subtitle")}
         </p>
       </div>
 
@@ -221,7 +221,7 @@ export default function Upload() {
                   <CardTitle className="text-lg flex items-center gap-2">
                     {t("upload.preview")}
                     <span className="text-sm font-normal text-muted-foreground">
-                      (First 10 rows)
+                      ({t("upload.firstRows")})
                     </span>
                   </CardTitle>
                 </CardHeader>

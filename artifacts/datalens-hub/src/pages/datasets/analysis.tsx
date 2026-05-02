@@ -125,7 +125,7 @@ export default function Analysis() {
           <Activity className="w-16 h-16 text-muted-foreground/50" />
           <div className="space-y-1">
             <h3 className="text-xl font-medium">{t("analysis.noData")}</h3>
-            <p className="text-muted-foreground">Our 5 AI agents are ready to process your dataset.</p>
+            <p className="text-muted-foreground">{t("analysis.agentsReady")}</p>
           </div>
           <Button size="lg" onClick={handleRunAnalysis} className="mt-4 hover-elevate">
             <Play className={`w-5 h-5 ${isRtl ? 'ml-2' : 'mr-2'}`} />
@@ -142,12 +142,12 @@ export default function Analysis() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <Card className="md:col-span-2">
           <CardHeader>
-            <CardTitle className="text-lg">Executive Summary</CardTitle>
+            <CardTitle className="text-lg">{t("analysis.executiveSummary")}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-muted-foreground leading-relaxed">{analysis.edaSummary}</p>
             <div className="mt-4 p-4 bg-muted/30 rounded-lg text-sm border">
-              <span className="font-semibold text-foreground mb-1 block">Cleaning Report:</span>
+              <span className="font-semibold text-foreground mb-1 block">{t("analysis.cleaningReport")}:</span>
               <span className="text-muted-foreground">{analysis.cleaningReport}</span>
             </div>
           </CardContent>
@@ -164,11 +164,11 @@ export default function Analysis() {
               </svg>
               <div className="absolute flex flex-col items-center">
                 <span className="text-4xl font-bold">{analysis.qualityScore}</span>
-                <span className="text-xs text-muted-foreground uppercase tracking-widest font-medium">Score</span>
+                <span className="text-xs text-muted-foreground uppercase tracking-widest font-medium">{t("analysis.scoreLabel")}</span>
               </div>
             </div>
             {analysis.qualityScore && analysis.qualityScore < 70 && (
-              <Badge variant="destructive" className="mt-6"><AlertTriangle className="w-3 h-3 mr-1" /> Needs attention</Badge>
+              <Badge variant="destructive" className="mt-6"><AlertTriangle className="w-3 h-3 mr-1" /> {t("analysis.needsAttention")}</Badge>
             )}
           </CardContent>
         </Card>
@@ -209,7 +209,7 @@ export default function Analysis() {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg">{t("analysis.correlations")}</CardTitle>
-            <CardDescription>Strongest relationships in your data</CardDescription>
+            <CardDescription>{t("analysis.correlationsDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -229,7 +229,7 @@ export default function Analysis() {
                 </div>
               ))}
               {(!analysis.correlations || analysis.correlations.length === 0) && (
-                <p className="text-muted-foreground text-sm py-4 text-center">No significant correlations found.</p>
+                <p className="text-muted-foreground text-sm py-4 text-center">{t("analysis.noCorrelations")}</p>
               )}
             </div>
           </CardContent>
@@ -242,7 +242,7 @@ export default function Analysis() {
               <ShieldAlert className="w-5 h-5 text-amber-500" />
               {t("analysis.anomalies")}
             </CardTitle>
-            <CardDescription>Data points outside expected patterns</CardDescription>
+            <CardDescription>{t("analysis.anomaliesDesc")}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
@@ -255,7 +255,7 @@ export default function Analysis() {
               {(!analysis.anomalies || analysis.anomalies.length === 0) && (
                 <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
                   <CheckCircle2 className="w-12 h-12 text-emerald-500/20 mb-2" />
-                  <p>No significant anomalies detected.</p>
+                  <p>{t("analysis.noAnomalies")}</p>
                 </div>
               )}
             </div>
