@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
+import { useLocation } from "wouter";
 import { useGameState } from "@/hooks/useGameState";
 
 const fadeUp = {
@@ -8,15 +9,15 @@ const fadeUp = {
 };
 
 const analystModules = [
-  { id: "a1", titleEn: "Python Fundamentals", titleAr: "أساسيات Python", lessons: 8, minXp: 0 },
+  { id: "a1", titleEn: "Python Fundamentals", titleAr: "أساسيات Python", lessons: 3, minXp: 0 },
   { id: "a2", titleEn: "Data Structures", titleAr: "هياكل البيانات", lessons: 6, minXp: 50 },
-  { id: "a3", titleEn: "Pandas & DataFrames", titleAr: "Pandas وDataFrames", lessons: 10, minXp: 150 },
+  { id: "a3", titleEn: "Pandas & DataFrames", titleAr: "Pandas وDataFrames", lessons: 2, minXp: 150 },
   { id: "a4", titleEn: "Data Visualization", titleAr: "التصوير البياني", lessons: 8, minXp: 300 },
   { id: "a5", titleEn: "Statistics Basics", titleAr: "أساسيات الإحصاء", lessons: 7, minXp: 500 },
 ];
 
 const engineerModules = [
-  { id: "e1", titleEn: "SQL Fundamentals", titleAr: "أساسيات SQL", lessons: 9, minXp: 0 },
+  { id: "e1", titleEn: "SQL Fundamentals", titleAr: "أساسيات SQL", lessons: 2, minXp: 0 },
   { id: "e2", titleEn: "Database Design", titleAr: "تصميم قواعد البيانات", lessons: 7, minXp: 100 },
   { id: "e3", titleEn: "Data Pipelines", titleAr: "مسارات البيانات", lessons: 8, minXp: 250 },
   { id: "e4", titleEn: "Cloud Storage", titleAr: "التخزين السحابي", lessons: 6, minXp: 400 },
@@ -26,46 +27,39 @@ const engineerModules = [
 function ModuleCard({
   module,
   index,
-  unlocked,
+  pathId,
 }: {
   module: typeof analystModules[0];
   index: number;
-  unlocked: boolean;
+  pathId: "analyst" | "engineer";
 }) {
   const { t, i18n } = useTranslation();
-  const title = i18n.language === "ar" ? module.titleAr : module.titleEn;
+  const [, navigate] = useLocation();
+  const isAr = i18n.language === "ar";
+  const title = isAr ? module.titleAr : module.titleEn;
 
   return (
-    <motion.div
+    <motion.button
       custom={index}
       variants={fadeUp}
       initial="hidden"
       animate="visible"
-      className={`relative flex items-center gap-4 p-4 rounded-xl border transition-all ${
-        unlocked
-          ? "border-border/60 bg-card hover:border-primary/40 cursor-pointer"
-          : "border-border/30 bg-card/30 cursor-not-allowed opacity-60"
-      }`}
+      whileHover={{ scale: 1.015 }}
+      whileTap={{ scale: 0.98 }}
+      onClick={() => navigate(`/lesson/${pathId}/${module.id}`)}
+      className="w-full text-left flex items-center gap-4 p-4 rounded-xl border border-border/60 bg-card hover:border-primary/40 hover:bg-primary/5 transition-all cursor-pointer"
     >
-      <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm ${
-        unlocked ? "bg-gradient-to-br from-primary to-secondary text-white" : "bg-muted text-muted-foreground"
-      }`}>
+      <div className="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center font-bold text-sm bg-gradient-to-br from-primary to-secondary text-white">
         {index + 1}
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={`font-semibold text-sm ${unlocked ? "text-foreground" : "text-muted-foreground"}`}>{title}</p>
+        <p className="font-semibold text-sm text-foreground">{title}</p>
         <p className="text-xs text-muted-foreground mt-0.5">{module.lessons} {t("paths.lessons")}</p>
       </div>
 
-      {!unlocked ? (
-        <span className="text-xs text-muted-foreground bg-muted px-2 py-0.5 rounded-full whitespace-nowrap">
-          {module.minXp} XP
-        </span>
-      ) : (
-        <span className="text-xs text-accent font-medium">→</span>
-      )}
-    </motion.div>
+      <span className="text-accent font-medium text-lg">→</span>
+    </motion.button>
   );
 }
 
@@ -102,7 +96,7 @@ export default function Paths() {
               </div>
               <div className="space-y-2">
                 {analystModules.map((mod, i) => (
-                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={true} />
+                  <ModuleCard key={mod.id} module={mod} index={i} pathId="analyst" />
                 ))}
               </div>
             </div>
@@ -128,7 +122,7 @@ export default function Paths() {
               </div>
               <div className="space-y-2">
                 {engineerModules.map((mod, i) => (
-                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={true} />
+                  <ModuleCard key={mod.id} module={mod} index={i} pathId="engineer" />
                 ))}
               </div>
             </div>

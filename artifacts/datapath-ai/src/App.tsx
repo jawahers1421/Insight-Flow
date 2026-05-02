@@ -10,6 +10,7 @@ import Paths from "@/pages/paths";
 import ChallengesPage from "@/pages/challenges-page";
 import Lab from "@/pages/lab";
 import Assistant from "@/pages/assistant";
+import LessonPage from "@/pages/lesson";
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,8 @@ function Router() {
       <Route path="/challenges" component={ChallengesPage} />
       <Route path="/lab" component={Lab} />
       <Route path="/assistant" component={Assistant} />
+      <Route path="/lesson/:pathId/:moduleId/:lessonId" component={LessonPage} />
+      <Route path="/lesson/:pathId/:moduleId" component={LessonPage} />
       <Route component={NotFound} />
     </Switch>
   );
