@@ -10,18 +10,18 @@ const fadeUp = {
 
 const analystModules = [
   { id: "a1", titleEn: "Python Fundamentals", titleAr: "أساسيات Python", lessons: 3, minXp: 0 },
-  { id: "a2", titleEn: "Data Structures", titleAr: "هياكل البيانات", lessons: 6, minXp: 50 },
-  { id: "a3", titleEn: "Pandas & DataFrames", titleAr: "Pandas وDataFrames", lessons: 2, minXp: 150 },
-  { id: "a4", titleEn: "Data Visualization", titleAr: "التصوير البياني", lessons: 8, minXp: 300 },
-  { id: "a5", titleEn: "Statistics Basics", titleAr: "أساسيات الإحصاء", lessons: 7, minXp: 500 },
+  { id: "a2", titleEn: "Data Structures", titleAr: "هياكل البيانات", lessons: 3, minXp: 0 },
+  { id: "a3", titleEn: "Pandas & DataFrames", titleAr: "Pandas وDataFrames", lessons: 3, minXp: 0 },
+  { id: "a4", titleEn: "Data Visualization", titleAr: "التصوير البياني", lessons: 2, minXp: 0 },
+  { id: "a5", titleEn: "Statistics Basics", titleAr: "أساسيات الإحصاء", lessons: 2, minXp: 0 },
 ];
 
 const engineerModules = [
-  { id: "e1", titleEn: "SQL Fundamentals", titleAr: "أساسيات SQL", lessons: 2, minXp: 0 },
-  { id: "e2", titleEn: "Database Design", titleAr: "تصميم قواعد البيانات", lessons: 7, minXp: 100 },
-  { id: "e3", titleEn: "Data Pipelines", titleAr: "مسارات البيانات", lessons: 8, minXp: 250 },
-  { id: "e4", titleEn: "Cloud Storage", titleAr: "التخزين السحابي", lessons: 6, minXp: 400 },
-  { id: "e5", titleEn: "Streaming & Kafka", titleAr: "البث المباشر وKafka", lessons: 8, minXp: 600 },
+  { id: "e1", titleEn: "SQL Fundamentals", titleAr: "أساسيات SQL", lessons: 3, minXp: 0 },
+  { id: "e2", titleEn: "Database Design", titleAr: "تصميم قواعد البيانات", lessons: 2, minXp: 0 },
+  { id: "e3", titleEn: "Data Pipelines", titleAr: "مسارات البيانات", lessons: 2, minXp: 0 },
+  { id: "e4", titleEn: "Cloud Storage", titleAr: "التخزين السحابي", lessons: 1, minXp: 0 },
+  { id: "e5", titleEn: "Streaming & Kafka", titleAr: "البث المباشر وKafka", lessons: 1, minXp: 0 },
 ];
 
 function ModuleCard({
