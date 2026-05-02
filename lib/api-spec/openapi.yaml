@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: InsightFlow API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: preferences
+    description: User preferences (language, theme)
+  - name: datasets
+    description: Uploaded datasets
+  - name: dashboards
+    description: Dashboard management
+  - name: charts
+    description: Chart configurations
+  - name: insights
+    description: AI-generated insights
+  - name: stats
+    description: Dashboard stats and summary
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,337 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /preferences:
+    get:
+      operationId: getPreferences
+      tags: [preferences]
+      summary: Get user preferences
+      responses:
+        "200":
+          description: User preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+    put:
+      operationId: updatePreferences
+      tags: [preferences]
+      summary: Update user preferences
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePreferencesBody"
+      responses:
+        "200":
+          description: Updated preferences
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Preferences"
+
+  /datasets:
+    get:
+      operationId: listDatasets
+      tags: [datasets]
+      summary: List all datasets
+      responses:
+        "200":
+          description: List of datasets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dataset"
+    post:
+      operationId: createDataset
+      tags: [datasets]
+      summary: Create dataset (upload metadata)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDatasetBody"
+      responses:
+        "201":
+          description: Created dataset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+
+  /datasets/{id}:
+    get:
+      operationId: getDataset
+      tags: [datasets]
+      summary: Get a dataset by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dataset"
+    delete:
+      operationId: deleteDataset
+      tags: [datasets]
+      summary: Delete a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboards:
+    get:
+      operationId: listDashboards
+      tags: [dashboards]
+      summary: List all dashboards
+      responses:
+        "200":
+          description: List of dashboards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Dashboard"
+    post:
+      operationId: createDashboard
+      tags: [dashboards]
+      summary: Create a dashboard
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateDashboardBody"
+      responses:
+        "201":
+          description: Created dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+
+  /dashboards/{id}:
+    get:
+      operationId: getDashboard
+      tags: [dashboards]
+      summary: Get a dashboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+    put:
+      operationId: updateDashboard
+      tags: [dashboards]
+      summary: Update a dashboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateDashboardBody"
+      responses:
+        "200":
+          description: Updated dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Dashboard"
+    delete:
+      operationId: deleteDashboard
+      tags: [dashboards]
+      summary: Delete a dashboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboards/{id}/charts:
+    get:
+      operationId: listCharts
+      tags: [charts]
+      summary: List charts in a dashboard
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of charts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Chart"
+    post:
+      operationId: createChart
+      tags: [charts]
+      summary: Create a chart
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChartBody"
+      responses:
+        "201":
+          description: Created chart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chart"
+
+  /charts/{id}:
+    put:
+      operationId: updateChart
+      tags: [charts]
+      summary: Update a chart
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChartBody"
+      responses:
+        "200":
+          description: Updated chart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Chart"
+    delete:
+      operationId: deleteChart
+      tags: [charts]
+      summary: Delete a chart
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /insights:
+    get:
+      operationId: listInsights
+      tags: [insights]
+      summary: List AI insights
+      parameters:
+        - name: datasetId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Insight"
+    post:
+      operationId: generateInsights
+      tags: [insights]
+      summary: Generate AI insights for a dataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateInsightsBody"
+      responses:
+        "201":
+          description: Generated insights
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Insight"
+
+  /stats/summary:
+    get:
+      operationId: getSummaryStats
+      tags: [stats]
+      summary: Get summary statistics (dataset counts, dashboard counts, recent activity)
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SummaryStats"
+
+  /stats/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [stats]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +376,322 @@ components:
       required:
         - status
 
+    Preferences:
+      type: object
+      properties:
+        id:
+          type: integer
+        language:
+          type: string
+          enum: [en, ar]
+        theme:
+          type: string
+          enum: [light, dark]
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - language
+        - theme
+        - updatedAt
+
+    UpdatePreferencesBody:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, ar]
+        theme:
+          type: string
+          enum: [light, dark]
+
+    Dataset:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        rowCount:
+          type: integer
+        columnCount:
+          type: integer
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnMeta"
+        status:
+          type: string
+          enum: [processing, ready, error]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - fileName
+        - status
+        - createdAt
+
+    ColumnMeta:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [number, date, category, text]
+        sampleValues:
+          type: array
+          items: {}
+      required:
+        - name
+        - type
+
+    CreateDatasetBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        rowCount:
+          type: integer
+        columnCount:
+          type: integer
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnMeta"
+      required:
+        - name
+        - fileName
+
+    Dashboard:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nameAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        datasetId:
+          type: integer
+        chartCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - createdAt
+        - updatedAt
+
+    CreateDashboardBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+        datasetId:
+          type: integer
+      required:
+        - name
+
+    UpdateDashboardBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nameAr:
+          type: string
+        description:
+          type: string
+        descriptionAr:
+          type: string
+
+    Chart:
+      type: object
+      properties:
+        id:
+          type: integer
+        dashboardId:
+          type: integer
+        title:
+          type: string
+        titleAr:
+          type: string
+        type:
+          type: string
+          enum: [bar, line, pie, area, scatter, kpi]
+        xColumn:
+          type: string
+        yColumn:
+          type: string
+        config:
+          type: object
+          additionalProperties: {}
+        position:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - dashboardId
+        - title
+        - type
+        - createdAt
+
+    CreateChartBody:
+      type: object
+      properties:
+        title:
+          type: string
+        titleAr:
+          type: string
+        type:
+          type: string
+          enum: [bar, line, pie, area, scatter, kpi]
+        xColumn:
+          type: string
+        yColumn:
+          type: string
+        config:
+          type: object
+          additionalProperties: {}
+        position:
+          type: integer
+      required:
+        - title
+        - type
+
+    UpdateChartBody:
+      type: object
+      properties:
+        title:
+          type: string
+        titleAr:
+          type: string
+        type:
+          type: string
+          enum: [bar, line, pie, area, scatter, kpi]
+        xColumn:
+          type: string
+        yColumn:
+          type: string
+        config:
+          type: object
+          additionalProperties: {}
+        position:
+          type: integer
+
+    Insight:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        textEn:
+          type: string
+        textAr:
+          type: string
+        type:
+          type: string
+          enum: [trend, pattern, anomaly, summary]
+        metric:
+          type: string
+        value:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - textEn
+        - textAr
+        - type
+        - createdAt
+
+    GenerateInsightsBody:
+      type: object
+      properties:
+        datasetId:
+          type: integer
+        language:
+          type: string
+          enum: [en, ar, both]
+      required:
+        - datasetId
+
+    SummaryStats:
+      type: object
+      properties:
+        totalDatasets:
+          type: integer
+        totalDashboards:
+          type: integer
+        totalCharts:
+          type: integer
+        totalInsights:
+          type: integer
+        recentDatasetsCount:
+          type: integer
+        recentDashboardsCount:
+          type: integer
+      required:
+        - totalDatasets
+        - totalDashboards
+        - totalCharts
+        - totalInsights
+        - recentDatasetsCount
+        - recentDashboardsCount
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [dataset_uploaded, dashboard_created, insight_generated, chart_added]
+        titleEn:
+          type: string
+        titleAr:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - titleEn
+        - titleAr
+        - createdAt

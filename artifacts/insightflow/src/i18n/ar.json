@@ -1,0 +1,94 @@
+{
+  "translation": {
+    "common": {
+      "insightFlow": "إنسايت فلو",
+      "loading": "جاري التحميل...",
+      "error": "حدث خطأ.",
+      "retry": "إعادة المحاولة",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "delete": "حذف",
+      "create": "إنشاء",
+      "edit": "تعديل",
+      "actions": "إجراءات",
+      "search": "بحث...",
+      "noResults": "لا توجد نتائج."
+    },
+    "nav": {
+      "home": "الرئيسية",
+      "dashboard": "لوحة القيادة",
+      "datasets": "مجموعات البيانات",
+      "dashboards": "لوحات القيادة",
+      "settings": "الإعدادات"
+    },
+    "home": {
+      "heroTitle": "تحليلات دقيقة للشرق الأوسط",
+      "heroSubtitle": "اجعل تقاريرك جميلة ورؤيتك مفهومة للجميع.",
+      "getStarted": "ابدأ الآن",
+      "features": {
+        "bilingual": "ثنائي اللغة بالكامل",
+        "bilingualDesc": "مصمم من الأساس لدعم العربية والإنجليزية.",
+        "smart": "رؤى ذكية",
+        "smartDesc": "تحليل بيانات مدعوم بالذكاء الاصطناعي.",
+        "beautiful": "لوحات قيادة جميلة",
+        "beautifulDesc": "صمم تقارير بصرية مذهلة في دقائق."
+      }
+    },
+    "dashboard": {
+      "title": "نظرة عامة",
+      "totalDatasets": "إجمالي مجموعات البيانات",
+      "totalDashboards": "إجمالي لوحات القيادة",
+      "totalCharts": "إجمالي الرسوم البيانية",
+      "totalInsights": "إجمالي الرؤى",
+      "recentActivity": "النشاط الأخير",
+      "noActivity": "لا يوجد نشاط حديث."
+    },
+    "datasets": {
+      "title": "مجموعات البيانات",
+      "upload": "رفع ملف CSV",
+      "uploadDescription": "اسحب وأفلت ملف CSV هنا، أو انقر للتصفح.",
+      "processing": "جاري المعالجة...",
+      "ready": "جاهز",
+      "error": "خطأ",
+      "rowCount": "الصفوف",
+      "columnCount": "الأعمدة",
+      "size": "الحجم",
+      "deleteConfirmTitle": "حذف مجموعة البيانات",
+      "deleteConfirmDescription": "هل أنت متأكد من حذف مجموعة البيانات هذه؟ لا يمكن التراجع عن هذا الإجراء.",
+      "generateInsights": "توليد الرؤى",
+      "insights": "رؤى الذكاء الاصطناعي",
+      "columns": "الأعمدة",
+      "noDatasets": "لم يتم رفع مجموعات بيانات بعد."
+    },
+    "dashboards": {
+      "title": "لوحات القيادة",
+      "createTitle": "إنشاء لوحة قيادة",
+      "name": "الاسم",
+      "description": "الوصف",
+      "noDashboards": "لم يتم إنشاء لوحات قيادة بعد.",
+      "charts": "الرسوم البيانية",
+      "addChart": "إضافة رسم بياني"
+    },
+    "charts": {
+      "bar": "شريطي",
+      "line": "خطي",
+      "pie": "دائري",
+      "area": "مساحي",
+      "scatter": "مبعثر",
+      "kpi": "مؤشر أداء",
+      "xColumn": "محور السينات",
+      "yColumn": "محور الصادات",
+      "title": "عنوان الرسم البياني"
+    },
+    "settings": {
+      "title": "الإعدادات",
+      "language": "اللغة",
+      "theme": "المظهر",
+      "light": "فاتح",
+      "dark": "داكن",
+      "english": "English",
+      "arabic": "العربية",
+      "saved": "تم حفظ الإعدادات بنجاح."
+    }
+  }
+}

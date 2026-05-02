@@ -1,0 +1,94 @@
+{
+  "translation": {
+    "common": {
+      "insightFlow": "InsightFlow",
+      "loading": "Loading...",
+      "error": "An error occurred.",
+      "retry": "Retry",
+      "save": "Save",
+      "cancel": "Cancel",
+      "delete": "Delete",
+      "create": "Create",
+      "edit": "Edit",
+      "actions": "Actions",
+      "search": "Search...",
+      "noResults": "No results found."
+    },
+    "nav": {
+      "home": "Home",
+      "dashboard": "Dashboard",
+      "datasets": "Datasets",
+      "dashboards": "Dashboards",
+      "settings": "Settings"
+    },
+    "home": {
+      "heroTitle": "Precision Analytics for MENA",
+      "heroSubtitle": "Make your reports beautiful and your insights understood by everyone.",
+      "getStarted": "Get Started",
+      "features": {
+        "bilingual": "Genuinely Bilingual",
+        "bilingualDesc": "Built from the ground up for Arabic and English.",
+        "smart": "Smart Insights",
+        "smartDesc": "AI-powered data analysis.",
+        "beautiful": "Beautiful Dashboards",
+        "beautifulDesc": "Craft stunning visual reports in minutes."
+      }
+    },
+    "dashboard": {
+      "title": "Overview",
+      "totalDatasets": "Total Datasets",
+      "totalDashboards": "Total Dashboards",
+      "totalCharts": "Total Charts",
+      "totalInsights": "Total Insights",
+      "recentActivity": "Recent Activity",
+      "noActivity": "No recent activity."
+    },
+    "datasets": {
+      "title": "Datasets",
+      "upload": "Upload CSV",
+      "uploadDescription": "Drag and drop your CSV file here, or click to browse.",
+      "processing": "Processing...",
+      "ready": "Ready",
+      "error": "Error",
+      "rowCount": "Rows",
+      "columnCount": "Columns",
+      "size": "Size",
+      "deleteConfirmTitle": "Delete Dataset",
+      "deleteConfirmDescription": "Are you sure you want to delete this dataset? This action cannot be undone.",
+      "generateInsights": "Generate Insights",
+      "insights": "AI Insights",
+      "columns": "Columns",
+      "noDatasets": "No datasets uploaded yet."
+    },
+    "dashboards": {
+      "title": "Dashboards",
+      "createTitle": "Create Dashboard",
+      "name": "Name",
+      "description": "Description",
+      "noDashboards": "No dashboards created yet.",
+      "charts": "Charts",
+      "addChart": "Add Chart"
+    },
+    "charts": {
+      "bar": "Bar Chart",
+      "line": "Line Chart",
+      "pie": "Pie Chart",
+      "area": "Area Chart",
+      "scatter": "Scatter Plot",
+      "kpi": "KPI Card",
+      "xColumn": "X-Axis Column",
+      "yColumn": "Y-Axis Column",
+      "title": "Chart Title"
+    },
+    "settings": {
+      "title": "Settings",
+      "language": "Language",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "english": "English",
+      "arabic": "Arabic",
+      "saved": "Settings saved successfully."
+    }
+  }
+}

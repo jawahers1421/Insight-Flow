@@ -1,8 +1,20 @@
 import { Router, type IRouter } from "express";
 import healthRouter from "./health";
+import preferencesRouter from "./preferences";
+import datasetsRouter from "./datasets";
+import dashboardsRouter from "./dashboards";
+import chartsRouter from "./charts";
+import insightsRouter from "./insights";
+import statsRouter from "./stats";
 
 const router: IRouter = Router();
 
 router.use(healthRouter);
+router.use(preferencesRouter);
+router.use(datasetsRouter);
+router.use(dashboardsRouter);
+router.use(chartsRouter);
+router.use(insightsRouter);
+router.use(statsRouter);
 
 export default router;

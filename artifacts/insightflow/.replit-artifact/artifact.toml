@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "InsightFlow"
+version = "1.0.0"
+id = "artifacts/insightflow"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 24207
+
+[services.development]
+run = "pnpm --filter @workspace/insightflow run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/insightflow", "run", "build" ]
+publicDir = "artifacts/insightflow/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "24207"
+BASE_PATH = "/"

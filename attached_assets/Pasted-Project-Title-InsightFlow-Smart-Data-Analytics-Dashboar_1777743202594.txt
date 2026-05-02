@@ -1,0 +1,174 @@
+Project Title: InsightFlow – Smart Data Analytics & Dashboard Builder (Multilingual)
+
+---
+
+🌍 Project Overview
+
+Build a bilingual (Arabic & English) web application that enables users to upload, analyze, and visualize data through smart dashboards powered by AI.
+
+The platform must support seamless language switching with full RTL (Arabic) and LTR (English) compatibility.
+
+---
+
+🌐 Language Support Requirements
+
+- Full support for:
+  - Arabic (RTL layout)
+  - English (LTR layout)
+- Instant language switch toggle (no reload required)
+- Store user language preference
+- All UI text must be translatable
+- Support Arabic fonts (e.g., Cairo, Tajawal)
+
+---
+
+🎯 Target Users
+
+- Arabic-speaking users in MENA
+- International users (English)
+- Students & professionals
+
+---
+
+🚀 Core Features
+
+1. Data Input
+
+- Upload CSV / Excel
+- Connect to database (e.g., Supabase)
+- API integration
+
+---
+
+2. Data Analysis
+
+- Detect:
+  - Numbers, dates, categories
+- Perform:
+  - Aggregations
+  - Trend analysis
+  - Pattern detection
+
+---
+
+3. AI Insights (Multilingual)
+
+- Generate insights in selected language:
+  - Arabic example:
+    "زادت المبيعات بنسبة 25٪ في شهر مارس"
+  - English example:
+    "Sales increased by 25% in March"
+
+---
+
+4. Dashboard Generator
+
+- Auto-generate:
+  - Charts
+  - KPI cards
+- Layout adapts to:
+  - RTL (Arabic)
+  - LTR (English)
+
+---
+
+5. Customization
+
+- Drag & Drop
+- Theme support:
+  - Light / Dark
+- Language-aware UI alignment
+
+---
+
+6. Export & Sharing
+
+- Export PDF (supports Arabic fonts correctly)
+- Share dashboard link
+- Multi-language export
+
+---
+
+🎨 UI/UX Requirements
+
+- Clean, modern design
+- Fully responsive
+- RTL mirroring support
+- Icons flip correctly in Arabic mode
+- Smooth animations
+
+---
+
+🛠️ Technical Requirements
+
+Frontend
+
+- React.js
+- Tailwind CSS
+- i18n library:
+  - react-i18next
+- RTL support:
+  - CSS logical properties
+
+---
+
+Backend
+
+- Node.js or Supabase
+- API returns multilingual content
+
+---
+
+Database
+
+- PostgreSQL
+- Store:
+  - user language preference
+  - translated labels
+
+---
+
+🔐 Security & Performance
+
+- Authentication
+- Secure uploads
+- Fast rendering
+- Efficient language switching
+
+---
+
+📊 Sample User Flow
+
+1. User selects language (AR / EN)
+2. Uploads dataset
+3. System analyzes data
+4. AI generates insights in chosen language
+5. Dashboard appears with correct layout direction
+6. User customizes and exports
+
+---
+
+🌟 Unique Value Proposition
+
+- First-time users can build dashboards easily
+- Supports Arabic fully (not just translation)
+- AI insights in native language
+- Smart + simple
+
+---
+
+🔮 Future Enhancements
+
+- Voice insights (Arabic & English)
+- Auto translation of datasets
+- Regional templates (MENA-focused dashboards)
+
+---
+
+📌 Notes
+
+- Arabic support must be native-level (not translated only)
+- Ensure fonts render correctly in charts
+- Avoid layout breaking in RTL mode
+
+---
