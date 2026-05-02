@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { LayoutDashboard, Plus, Trash2, BarChart2, ChevronRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export default function Dashboards() {
   const { t, i18n } = useTranslation();

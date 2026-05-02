@@ -3,7 +3,7 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: InsightFlow API specification
+  description: InsightFlow & DataLens Hub API specification
 servers:
   - url: /api
     description: Base API path
@@ -22,6 +22,18 @@ tags:
     description: AI-generated insights
   - name: stats
     description: Dashboard stats and summary
+  - name: dl-datasets
+    description: DataLens Hub datasets
+  - name: dl-analysis
+    description: DataLens Hub AI analysis pipeline
+  - name: dl-insights
+    description: DataLens Hub AI insights
+  - name: dl-dashboard
+    description: DataLens Hub auto-dashboards
+  - name: dl-reports
+    description: DataLens Hub report generation
+  - name: dl-stats
+    description: DataLens Hub statistics
 paths:
   /healthz:
     get:
@@ -384,7 +396,7 @@ paths:
     get:
       operationId: getSummaryStats
       tags: [stats]
-      summary: Get summary statistics (dataset counts, dashboard counts, recent activity)
+      summary: Get summary statistics
       responses:
         "200":
           description: Summary stats
@@ -407,6 +419,276 @@ paths:
                 type: array
                 items:
                   $ref: "#/components/schemas/ActivityItem"
+
+  # ─── DataLens Hub ───────────────────────────────────────────────────────────
+
+  /datalens/datasets:
+    get:
+      operationId: dlListDatasets
+      tags: [dl-datasets]
+      summary: List all DataLens datasets
+      responses:
+        "200":
+          description: List of datasets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DlDataset"
+    post:
+      operationId: dlCreateDataset
+      tags: [dl-datasets]
+      summary: Create a DataLens dataset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DlCreateDatasetBody"
+      responses:
+        "201":
+          description: Created dataset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlDataset"
+
+  /datalens/datasets/{dlId}:
+    get:
+      operationId: dlGetDataset
+      tags: [dl-datasets]
+      summary: Get a DataLens dataset
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlDataset"
+    delete:
+      operationId: dlDeleteDataset
+      tags: [dl-datasets]
+      summary: Delete a DataLens dataset
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /datalens/datasets/{dlId}/rows:
+    post:
+      operationId: dlSaveRows
+      tags: [dl-datasets]
+      summary: Save CSV rows
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DlSaveRowsBody"
+      responses:
+        "201":
+          description: Rows saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlSaveRowsResponse"
+    get:
+      operationId: dlGetRows
+      tags: [dl-datasets]
+      summary: Get rows for a dataset
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlGetRowsResponse"
+
+  /datalens/datasets/{dlId}/analysis:
+    get:
+      operationId: dlGetAnalysis
+      tags: [dl-analysis]
+      summary: Get AI analysis result
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlAnalysis"
+    post:
+      operationId: dlTriggerAnalysis
+      tags: [dl-analysis]
+      summary: Trigger full AI analysis pipeline
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DlTriggerAnalysisBody"
+      responses:
+        "200":
+          description: Analysis complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlAnalysis"
+
+  /datalens/datasets/{dlId}/insights:
+    get:
+      operationId: dlGetInsights
+      tags: [dl-insights]
+      summary: Get AI insights for a dataset
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Insights list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DlInsight"
+
+  /datalens/datasets/{dlId}/dashboard:
+    get:
+      operationId: dlGetDashboard
+      tags: [dl-dashboard]
+      summary: Get auto-generated dashboard config
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard config
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlDashboardConfig"
+
+  /datalens/datasets/{dlId}/report:
+    get:
+      operationId: dlGetReport
+      tags: [dl-reports]
+      summary: Get generated report
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlReport"
+    post:
+      operationId: dlGenerateReport
+      tags: [dl-reports]
+      summary: Generate a report
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DlGenerateReportBody"
+      responses:
+        "201":
+          description: Generated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlReport"
+
+  /datalens/datasets/{dlId}/query:
+    post:
+      operationId: dlNlQuery
+      tags: [dl-analysis]
+      summary: Natural language query on dataset
+      parameters:
+        - name: dlId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DlNlQueryBody"
+      responses:
+        "200":
+          description: Query result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlNlQueryResponse"
+
+  /datalens/stats:
+    get:
+      operationId: dlGetStats
+      tags: [dl-stats]
+      summary: Get DataLens Hub statistics
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DlStats"
 
 components:
   schemas:
@@ -773,3 +1055,392 @@ components:
         - titleEn
         - titleAr
         - createdAt
+
+    # ─── DataLens Hub Schemas ─────────────────────────────────────────────────
+
+    DlDataset:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        rowCount:
+          type: integer
+        columnCount:
+          type: integer
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlColumnMeta"
+        qualityScore:
+          type: integer
+        status:
+          type: string
+          enum: [uploading, cleaning, analyzing, ready, error]
+        analysisStatus:
+          type: string
+          enum: [pending, running, done, error]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - fileName
+        - status
+        - analysisStatus
+        - createdAt
+
+    DlColumnMeta:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [number, date, category, text]
+        nullCount:
+          type: integer
+        uniqueCount:
+          type: integer
+        sampleValues:
+          type: array
+          items: {}
+      required:
+        - name
+        - type
+
+    DlCreateDatasetBody:
+      type: object
+      properties:
+        name:
+          type: string
+        fileName:
+          type: string
+        fileSize:
+          type: integer
+        rowCount:
+          type: integer
+        columnCount:
+          type: integer
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlColumnMeta"
+      required:
+        - name
+        - fileName
+
+    DlSaveRowsBody:
+      type: object
+      required:
+        - rows
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+
+    DlSaveRowsResponse:
+      type: object
+      required:
+        - datasetId
+        - rowCount
+      properties:
+        datasetId:
+          type: integer
+        rowCount:
+          type: integer
+
+    DlGetRowsResponse:
+      type: object
+      required:
+        - datasetId
+        - rows
+      properties:
+        datasetId:
+          type: integer
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+
+    DlTriggerAnalysisBody:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, ar, both]
+          default: both
+
+    DlAnalysis:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        status:
+          type: string
+          enum: [running, done, error]
+        cleaningReport:
+          type: object
+          additionalProperties: {}
+        edaSummary:
+          type: object
+          additionalProperties: {}
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlKpi"
+        correlations:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlCorrelation"
+        anomalies:
+          type: array
+          items:
+            type: string
+        qualityScore:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - status
+        - createdAt
+
+    DlKpi:
+      type: object
+      properties:
+        label:
+          type: string
+        labelAr:
+          type: string
+        value:
+          type: string
+        trend:
+          type: string
+          enum: [up, down, neutral]
+        change:
+          type: string
+      required:
+        - label
+        - labelAr
+        - value
+
+    DlCorrelation:
+      type: object
+      properties:
+        col1:
+          type: string
+        col2:
+          type: string
+        coefficient:
+          type: number
+      required:
+        - col1
+        - col2
+        - coefficient
+
+    DlInsight:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        textEn:
+          type: string
+        textAr:
+          type: string
+        category:
+          type: string
+          enum: [business, performance, risk, opportunity, anomaly, trend]
+        severity:
+          type: string
+          enum: [info, warning, critical]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - textEn
+        - textAr
+        - category
+        - severity
+        - createdAt
+
+    DlChartSpec:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [bar, line, pie, area, scatter, kpi]
+        title:
+          type: string
+        titleAr:
+          type: string
+        xKey:
+          type: string
+        yKey:
+          type: string
+        color:
+          type: string
+        w:
+          type: integer
+        h:
+          type: integer
+        x:
+          type: integer
+        y:
+          type: integer
+      required:
+        - id
+        - type
+        - title
+        - titleAr
+
+    DlDashboardConfig:
+      type: object
+      properties:
+        datasetId:
+          type: integer
+        charts:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlChartSpec"
+        kpis:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlKpi"
+      required:
+        - datasetId
+        - charts
+        - kpis
+
+    DlGenerateReportBody:
+      type: object
+      properties:
+        language:
+          type: string
+          enum: [en, ar, both]
+          default: both
+        includeCharts:
+          type: boolean
+          default: true
+
+    DlReport:
+      type: object
+      properties:
+        id:
+          type: integer
+        datasetId:
+          type: integer
+        titleEn:
+          type: string
+        titleAr:
+          type: string
+        summaryEn:
+          type: string
+        summaryAr:
+          type: string
+        sectionsEn:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlReportSection"
+        sectionsAr:
+          type: array
+          items:
+            $ref: "#/components/schemas/DlReportSection"
+        recommendations:
+          type: array
+          items:
+            type: string
+        recommendationsAr:
+          type: array
+          items:
+            type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - datasetId
+        - titleEn
+        - titleAr
+        - summaryEn
+        - summaryAr
+        - createdAt
+
+    DlReportSection:
+      type: object
+      properties:
+        heading:
+          type: string
+        body:
+          type: string
+      required:
+        - heading
+        - body
+
+    DlNlQueryBody:
+      type: object
+      properties:
+        question:
+          type: string
+        language:
+          type: string
+          enum: [en, ar]
+          default: en
+      required:
+        - question
+
+    DlNlQueryResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        answerAr:
+          type: string
+        chartSuggestion:
+          $ref: "#/components/schemas/DlChartSpec"
+        dataSubset:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+        - answer
+
+    DlStats:
+      type: object
+      properties:
+        totalDatasets:
+          type: integer
+        analyzedDatasets:
+          type: integer
+        totalInsights:
+          type: integer
+        totalReports:
+          type: integer
+        avgQualityScore:
+          type: integer
+      required:
+        - totalDatasets
+        - analyzedDatasets
+        - totalInsights
+        - totalReports
+        - avgQualityScore

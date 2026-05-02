@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/datalens/"
+title = "DataLens Hub"
+version = "1.0.0"
+id = "artifacts/datalens-hub"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/datalens/" ]
+localPort = 18444
+
+[services.development]
+run = "pnpm --filter @workspace/datalens-hub run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/datalens-hub", "run", "build" ]
+publicDir = "artifacts/datalens-hub/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18444"
+BASE_PATH = "/datalens/"

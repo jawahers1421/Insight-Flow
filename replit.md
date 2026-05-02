@@ -1,8 +1,11 @@
-# InsightFlow — Bilingual Smart Analytics Dashboard
+# InsightFlow + DataLens Hub — Bilingual AI Analytics Platform
 
 ## Overview
 
-InsightFlow is a bilingual (Arabic + English) data analytics and dashboard builder. Built as a pnpm monorepo with a React+Vite frontend and an Express+Drizzle+PostgreSQL API backend.
+Two products in one monorepo:
+
+1. **InsightFlow** — Bilingual (Arabic/English) analytics dashboard builder with CSV upload, AI insights, and Recharts charts.
+2. **DataLens Hub** — AI-powered data analytics SaaS with 5 AI agents (Clean, Analyze, Visualize, Insight, Report), NL query, auto-dashboards, and PDF reports.
 
 ## Stack
 
@@ -19,62 +22,102 @@ InsightFlow is a bilingual (Arabic + English) data analytics and dashboard build
 - **i18n**: react-i18next (en/ar, full RTL support)
 - **CSV parsing**: PapaParse
 - **Charts**: Recharts
+- **AI**: Replit AI Integrations proxy (OpenAI) via `@workspace/integrations-openai-ai-server`
 
 ## Project Structure
 
 ```
 artifacts/
   insightflow/         → React+Vite frontend (previewPath /)
-  api-server/          → Express API server (previewPath /api)
+  datalens-hub/        → React+Vite frontend (previewPath /datalens, port 18444)
+  api-server/          → Express API server (previewPath /api, port 8080)
 lib/
   api-spec/            → OpenAPI spec + Orval codegen config
-  api-client-react/    → Generated React Query hooks
+  api-client-react/    → Generated React Query hooks (InsightFlow + DataLens)
   api-zod/             → Generated Zod validation schemas
-  db/                  → Drizzle schema + migrations + seed
+  db/                  → Drizzle schema + migrations
 ```
 
-## Frontend Pages
+## InsightFlow Pages
 
 - `/` — Landing page with hero, features, language/theme toggle
 - `/dashboard` — Overview with KPI cards and activity feed
-- `/datasets` — CSV upload (drag-and-drop) + dataset list with status badges
-- `/datasets/:id` — Dataset detail: columns, types, AI insights, Generate button
-- `/dashboards` — Dashboard grid with Create Dashboard dialog
-- `/dashboards/:id` — Dashboard detail with Recharts charts (bar/line/pie/area/KPI)
-- `/settings` — Language (EN/AR) and theme (light/dark) switcher
+- `/datasets` — CSV upload (drag-and-drop) + dataset list
+- `/datasets/:id` — Dataset detail with AI insights
+- `/dashboards` — Dashboard grid
+- `/dashboards/:id` — Recharts charts (bar/line/pie/area/KPI)
+- `/settings` — Language (EN/AR) and theme switcher
 
-## API Routes
+## DataLens Hub Pages
+
+- `/datalens/` — Home with stats, upload CTA, recent datasets
+- `/datalens/upload` — Drag-and-drop CSV upload with papaparse preview
+- `/datalens/datasets` — Datasets list with status badges
+- `/datalens/datasets/:dlId` — Tabbed hub: Analysis / Dashboard / Insights / Report / Ask AI
+  - **Analysis tab** — KPI cards, correlations, anomalies, 5-agent progress UI
+  - **Dashboard tab** — Auto-generated Recharts charts from DlChartSpec config
+  - **Insights tab** — AI insights with category/severity badges, bilingual
+  - **Report tab** — Full AI-written executive report with print/PDF support
+  - **Ask AI tab** — NL chat interface with chart suggestions
+
+## DataLens Hub API Routes
+
+All routes prefixed with `/api/datalens/`:
+
+- `GET/POST /datalens/datasets` — List/create datasets
+- `GET/DELETE /datalens/datasets/:dlId` — Get/delete dataset
+- `POST /datalens/datasets/:dlId/rows` — Save parsed CSV rows
+- `GET /datalens/datasets/:dlId/rows` — Get stored rows
+- `GET/POST /datalens/datasets/:dlId/analysis` — Get/trigger AI analysis pipeline
+- `GET /datalens/datasets/:dlId/insights` — Get AI insights
+- `GET /datalens/datasets/:dlId/dashboard` — Get auto-generated dashboard config
+- `GET/POST /datalens/datasets/:dlId/report` — Get/generate AI report
+- `POST /datalens/datasets/:dlId/query` — Natural language query
+- `GET /datalens/stats` — Platform statistics
+
+## DataLens Hub DB Tables
+
+All tables use `dl_` prefix:
+- `dl_datasets` — Dataset metadata with status + analysisStatus
+- `dl_dataset_rows` — JSONB row storage
+- `dl_analyses` — AI analysis results (KPIs, correlations, anomalies)
+- `dl_insights` — AI-generated business insights (bilingual)
+- `dl_reports` — Full executive reports (bilingual sections + recommendations)
+- `dl_dashboard_configs` — Auto-generated chart specs
+
+## AI Analysis Pipeline (5 Agents)
+
+Triggered via `POST /api/datalens/datasets/:dlId/analysis`:
+1. **Clean** — Detects nulls, duplicates, computes quality score
+2. **Analyze** — EDA: column types, numeric stats, correlations
+3. **Visualize** — Generates DlChartSpec configs stored in dl_dashboard_configs
+4. **Insight** — Calls OpenAI GPT to generate 6 bilingual business insights
+5. **Report** — Generates dashboard KPIs and anomaly detection
+
+Report generation (`POST /api/datalens/datasets/:dlId/report`) calls OpenAI separately to produce full executive reports.
+
+## InsightFlow API Routes
 
 - `GET/PUT /api/preferences` — User preferences (language, theme)
 - `GET/POST/DELETE /api/datasets` — Dataset management
-- `GET /api/datasets/:id` — Dataset detail
-- `POST /api/datasets/:id/analyze` — Real AI analysis via OpenAI (SSE streaming, stores insights in DB)
+- `POST /api/datasets/:id/analyze` — OpenAI analysis (SSE streaming)
 - `GET/POST/DELETE /api/dashboards` — Dashboard management
 - `GET/PUT/DELETE /api/dashboards/:id` — Dashboard detail
 - `GET/POST/DELETE /api/dashboards/:id/charts` — Chart management
-- `GET /api/insights` — AI insights list (per dataset)
-- `GET /api/stats` — Summary statistics
-- `GET /api/activity` — Recent activity feed
-
-## AI Integration
-
-- Uses Replit AI Integrations proxy for OpenAI (`@workspace/integrations-openai-ai-server`)
-- Env vars auto-provisioned: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`
-- Route: `POST /api/datasets/:id/analyze` streams SSE events (reading → analyzing → saving → done)
-- Generates 6 bilingual insights (textEn + textAr) per dataset, stored in `insightsTable`
-- Frontend auto-triggers analysis after CSV upload with real-time progress panel
-- Dataset detail page has "Run AI Analysis" button that re-analyzes at any time
+- `GET /api/insights` — AI insights list
+- `GET /api/stats/summary` — Summary statistics
+- `GET /api/stats/recent-activity` — Activity feed
 
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from OpenAPI spec
+- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/db run seed` — seed sample data
 
 ## Important Notes
 
-- **Zod null issue**: DB nullable columns return `null`, but Orval-generated schemas use `.optional()` (not `.nullable()`). Solution: skip `Schema.parse()` on DB output in route handlers — use `res.json(dbResult)` directly. Only parse _inputs_ with Zod.
-- **RTL support**: CSS variable `--app-font-sans` switches to Cairo font when `html[dir="rtl"]`. The `i18n.language === "ar"` check controls layout direction.
-- **Route-level validation**: Input Zod validation remains in place (params, body). Output validation removed to avoid null/undefined mismatch.
+- **Hook param names**: DL mutation hooks use `dlId` (not `id`) to avoid collision with InsightFlow hooks. Always pass `{ dlId, data }` to DL mutations.
+- **Zod null issue**: DB nullable columns return `null`, but Orval schemas use `.optional()`. Solution: only Zod-parse _inputs_ in route handlers, never DB outputs.
+- **RTL support**: CSS `html[dir="rtl"]` switches layout and font. `i18n.language === "ar"` drives direction. Both apps support full RTL/LTR.
+- **Row storage**: DL rows stored as JSONB in `dl_dataset_rows.rows` (one row per dataset). AI analysis samples first 50 rows; NL query uses first 20 rows for context.
+- **OpenAI model**: Uses `gpt-5.2` for analysis (cheaper), context trimmed to 3000 chars for reliability.

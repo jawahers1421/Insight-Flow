@@ -1,0 +1,142 @@
+{
+  "appName": "DataLens Hub",
+  "tagline": "AI-Powered Data Analytics",
+  "nav": {
+    "home": "Home",
+    "datasets": "Datasets",
+    "upload": "Upload",
+    "analysis": "Analysis",
+    "dashboard": "Dashboard",
+    "insights": "Insights",
+    "reports": "Reports",
+    "query": "Ask AI"
+  },
+  "home": {
+    "title": "Welcome to DataLens Hub",
+    "subtitle": "Upload your CSV data and let AI agents analyze, visualize, and generate insights automatically.",
+    "uploadCta": "Upload Dataset",
+    "viewDatasets": "View Datasets",
+    "stats": {
+      "totalDatasets": "Total Datasets",
+      "analyzed": "Analyzed",
+      "insights": "Insights Generated",
+      "reports": "Reports Created",
+      "avgQuality": "Avg Quality Score"
+    }
+  },
+  "upload": {
+    "title": "Upload Dataset",
+    "dropzone": "Drag & drop a CSV file here, or click to browse",
+    "dropzoneActive": "Drop your CSV file here",
+    "supported": "Supports CSV files up to 50MB",
+    "nameLabel": "Dataset Name",
+    "namePlaceholder": "Enter a name for this dataset",
+    "uploading": "Uploading...",
+    "processing": "Processing CSV...",
+    "submit": "Upload & Process",
+    "success": "Dataset uploaded successfully",
+    "error": "Failed to upload dataset",
+    "preview": "Data Preview",
+    "rows": "rows",
+    "columns": "columns"
+  },
+  "datasets": {
+    "title": "Your Datasets",
+    "empty": "No datasets yet. Upload a CSV to get started.",
+    "analyze": "Analyze",
+    "analyzing": "Analyzing...",
+    "delete": "Delete",
+    "viewDashboard": "Dashboard",
+    "viewInsights": "Insights",
+    "viewReport": "Report",
+    "status": {
+      "uploading": "Uploading",
+      "ready": "Ready",
+      "cleaning": "Cleaning",
+      "analyzing": "Analyzing",
+      "error": "Error"
+    },
+    "analysisStatus": {
+      "pending": "Not Analyzed",
+      "running": "Analyzing...",
+      "done": "Analyzed",
+      "error": "Analysis Failed"
+    },
+    "quality": "Quality Score",
+    "rows": "rows",
+    "columns": "columns"
+  },
+  "analysis": {
+    "title": "AI Analysis",
+    "runAnalysis": "Run AI Analysis",
+    "running": "Agents working...",
+    "cleaningAgent": "Agent 1: Cleaning Data",
+    "analyzeAgent": "Agent 2: Statistical Analysis",
+    "visualizeAgent": "Agent 3: Building Visualizations",
+    "insightAgent": "Agent 4: Generating Insights",
+    "reportAgent": "Agent 5: Creating Report",
+    "done": "Analysis complete",
+    "kpis": "Key Performance Indicators",
+    "correlations": "Correlations",
+    "anomalies": "Anomalies Detected",
+    "qualityScore": "Data Quality Score",
+    "noData": "No analysis yet. Run AI analysis to see results."
+  },
+  "dashboard": {
+    "title": "Auto Dashboard",
+    "noData": "No dashboard yet. Run AI analysis first.",
+    "kpis": "KPI Overview",
+    "charts": "Charts"
+  },
+  "insights": {
+    "title": "AI Insights",
+    "noData": "No insights yet. Run AI analysis first.",
+    "categories": {
+      "business": "Business",
+      "performance": "Performance",
+      "risk": "Risk",
+      "opportunity": "Opportunity",
+      "anomaly": "Anomaly",
+      "trend": "Trend"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "critical": "Critical"
+    }
+  },
+  "reports": {
+    "title": "Analytics Report",
+    "generate": "Generate Report",
+    "generating": "Generating...",
+    "download": "Download PDF",
+    "noData": "No report yet. Generate one after analysis.",
+    "recommendations": "Recommendations",
+    "sections": "Report Sections"
+  },
+  "query": {
+    "title": "Ask AI About Your Data",
+    "placeholder": "Ask a question about your data...",
+    "submit": "Ask",
+    "thinking": "AI is thinking...",
+    "noDataset": "Select a dataset first",
+    "suggested": "Suggested Questions",
+    "chart": "Suggested Chart",
+    "answer": "AI Answer"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "An error occurred",
+    "retry": "Retry",
+    "cancel": "Cancel",
+    "save": "Save",
+    "delete": "Delete",
+    "confirm": "Confirm",
+    "back": "Back",
+    "next": "Next",
+    "language": "Language",
+    "english": "English",
+    "arabic": "Arabic",
+    "selectDataset": "Select Dataset"
+  }
+}
