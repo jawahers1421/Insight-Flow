@@ -15,29 +15,27 @@ interface PyodideInstance {
   loadPackage: (packages: string[]) => Promise<void>;
 }
 
+export type PyodideStatus = "idle" | "loading-script" | "loading-python" | "loading-packages" | "ready" | "error";
+
 interface PyodideState {
-  ready: boolean;
-  loading: boolean;
+  status: PyodideStatus;
   error: string | null;
 }
 
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v0.27.3/full/";
 
 export function usePyodide() {
-  const [state, setState] = useState<PyodideState>({
-    ready: false,
-    loading: false,
-    error: null,
-  });
+  const [state, setState] = useState<PyodideState>({ status: "idle", error: null });
   const pyodideRef = useRef<PyodideInstance | null>(null);
   const loadedRef = useRef(false);
 
   const loadPyodide = useCallback(async () => {
-    if (loadedRef.current || state.loading) return;
+    if (loadedRef.current) return;
     loadedRef.current = true;
-    setState({ ready: false, loading: true, error: null });
 
     try {
+      // Step 1: load the script tag
+      setState({ status: "loading-script", error: null });
       if (!window.loadPyodide) {
         await new Promise<void>((resolve, reject) => {
           const script = document.createElement("script");
@@ -48,15 +46,22 @@ export function usePyodide() {
         });
       }
 
+      // Step 2: boot the Python interpreter
+      setState({ status: "loading-python", error: null });
       const pyodide = await window.loadPyodide({ indexURL: PYODIDE_URL });
       pyodideRef.current = pyodide;
-      setState({ ready: true, loading: false, error: null });
+
+      // Step 3: pre-load popular packages
+      setState({ status: "loading-packages", error: null });
+      await pyodide.loadPackage(["pandas", "numpy"]);
+
+      setState({ status: "ready", error: null });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Failed to load Python";
-      setState({ ready: false, loading: false, error: message });
+      setState({ status: "error", error: message });
       loadedRef.current = false;
     }
-  }, [state.loading]);
+  }, []);
 
   const runCode = useCallback(async (code: string): Promise<string> => {
     if (!pyodideRef.current) return "Python is not loaded yet.";
@@ -64,32 +69,30 @@ export function usePyodide() {
     try {
       const pyodide = pyodideRef.current;
 
-      // Redirect stdout
-      const setupCode = `
-import sys
-import io
-_stdout_capture = io.StringIO()
-sys.stdout = _stdout_capture
-`;
-      await pyodide.runPythonAsync(setupCode);
+      await pyodide.runPythonAsync(`
+import sys, io
+_buf = io.StringIO()
+sys.stdout = _buf
+`);
       await pyodide.runPythonAsync(code);
 
-      const outputCode = `
+      const output = await pyodide.runPythonAsync(`
 sys.stdout = sys.__stdout__
-_output = _stdout_capture.getvalue()
-_output
-`;
-      const output = await pyodide.runPythonAsync(outputCode);
+_buf.getvalue()
+`);
       return String(output || "(no output)");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      // Restore stdout on error
       try {
         await pyodideRef.current?.runPythonAsync("import sys; sys.stdout = sys.__stdout__");
       } catch (_) { /* ignore */ }
-      return `Error: ${message}`;
+      return `⚠ Error:\n${message}`;
     }
   }, []);
 
-  return { ...state, loadPyodide, runCode };
+  // Convenience booleans for components
+  const ready = state.status === "ready";
+  const loading = state.status !== "idle" && state.status !== "ready" && state.status !== "error";
+
+  return { ...state, ready, loading, loadPyodide, runCode };
 }

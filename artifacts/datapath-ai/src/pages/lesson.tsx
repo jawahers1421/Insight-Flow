@@ -71,61 +71,109 @@ function QuizStep({
   isAr: boolean;
   onCorrect: () => void;
 }) {
-  const { t } = useTranslation();
   const [selected, setSelected] = useState<string | null>(null);
   const [answered, setAnswered] = useState(false);
-
-  const handleSelect = (opt: string) => {
-    if (answered) return;
-    setSelected(opt);
-    setAnswered(true);
-    if (opt === step.correctAnswer) {
-      setTimeout(onCorrect, 800);
-    }
-  };
+  const [attempts, setAttempts] = useState(0);
+  const [shake, setShake] = useState(false);
 
   const correct = selected === step.correctAnswer;
 
+  const handleSelect = (opt: string) => {
+    if (answered && correct) return;
+    setSelected(opt);
+    setAnswered(true);
+    const isCorrect = opt === step.correctAnswer;
+    if (isCorrect) {
+      setTimeout(onCorrect, 900);
+    } else {
+      setAttempts((a) => a + 1);
+      setShake(true);
+      setTimeout(() => setShake(false), 500);
+    }
+  };
+
+  const handleRetry = () => {
+    setSelected(null);
+    setAnswered(false);
+  };
+
   return (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="space-y-4">
-      <h2 className="text-xl font-bold">{isAr ? "اختبر نفسك" : "Quick Check"}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">{isAr ? "اختبر نفسك" : "Quick Check"}</h2>
+        {attempts > 0 && !correct && (
+          <span className="text-xs px-2.5 py-1 rounded-full bg-destructive/15 text-destructive font-medium">
+            {isAr ? `محاولة ${attempts + 1}` : `Attempt ${attempts + 1}`}
+          </span>
+        )}
+      </div>
       <p className="font-medium text-base">{isAr ? step.question?.ar : step.question?.en}</p>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+
+      <motion.div
+        animate={shake ? { x: [-6, 6, -6, 6, 0] } : { x: 0 }}
+        transition={{ duration: 0.35 }}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
         {step.options?.map((opt) => {
           const isSelected = selected === opt;
           const isCorrectOpt = opt === step.correctAnswer;
+          const showResult = answered && isSelected;
           return (
             <button
               key={opt}
               onClick={() => handleSelect(opt)}
+              disabled={answered && correct}
               className={`p-3 rounded-xl border text-sm font-medium text-left transition-all ${
                 !answered
-                  ? "border-border/60 bg-muted/30 hover:border-primary/40 hover:bg-primary/5"
-                  : isCorrectOpt
+                  ? "border-border/60 bg-muted/30 hover:border-primary/40 hover:bg-primary/5 cursor-pointer"
+                  : showResult && isCorrectOpt
                     ? "border-accent bg-accent/20 text-accent"
-                    : isSelected
+                    : showResult && !isCorrectOpt
                       ? "border-destructive bg-destructive/20 text-destructive"
-                      : "border-border/30 bg-muted/20 opacity-50"
+                      : answered && isCorrectOpt && correct
+                        ? "border-accent bg-accent/20 text-accent"
+                        : "border-border/30 bg-muted/10 opacity-40"
               }`}
             >
               {opt}
             </button>
           );
         })}
-      </div>
-      <AnimatePresence>
+      </motion.div>
+
+      <AnimatePresence mode="wait">
         {answered && (
           <motion.div
-            initial={{ opacity: 0, y: -8 }}
+            key={attempts}
+            initial={{ opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
             className={`p-4 rounded-xl border text-sm leading-relaxed ${
               correct
                 ? "bg-accent/10 border-accent/30 text-accent"
                 : "bg-destructive/10 border-destructive/30 text-destructive"
             }`}
           >
-            <span className="font-bold">{correct ? (isAr ? "صحيح! " : "Correct! ") : (isAr ? "ليس تماماً. " : "Not quite. ")}</span>
-            {isAr ? step.explanationAr : step.explanationEn}
+            <p className="font-bold mb-1">
+              {correct
+                ? (isAr ? "✓ صحيح! أحسنت!" : "✓ Correct! Well done!")
+                : (isAr ? "✗ ليس تماماً." : "✗ Not quite.")}
+            </p>
+            {correct
+              ? <p>{isAr ? step.explanationAr : step.explanationEn}</p>
+              : (
+                <div className="flex items-center justify-between gap-3 mt-2">
+                  <p className="text-xs opacity-80">
+                    {isAr ? "راجع السؤال وحاول مجدداً." : "Review the question and try again."}
+                  </p>
+                  <button
+                    onClick={handleRetry}
+                    className="flex-shrink-0 px-4 py-1.5 rounded-lg bg-destructive/20 border border-destructive/40 text-destructive text-xs font-bold hover:bg-destructive/30 transition-colors"
+                  >
+                    {isAr ? "حاول مجدداً" : "Try Again"}
+                  </button>
+                </div>
+              )}
           </motion.div>
         )}
       </AnimatePresence>
