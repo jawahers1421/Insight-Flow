@@ -6,6 +6,7 @@ import dashboardsRouter from "./dashboards";
 import chartsRouter from "./charts";
 import insightsRouter from "./insights";
 import statsRouter from "./stats";
+import analyzeRouter from "./analyze";
 
 const router: IRouter = Router();
 
@@ -16,5 +17,6 @@ router.use(dashboardsRouter);
 router.use(chartsRouter);
 router.use(insightsRouter);
 router.use(statsRouter);
+router.use(analyzeRouter);
 
 export default router;

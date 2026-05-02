@@ -1,9 +1,9 @@
+import { useState } from "react";
 import { useParams, Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import {
   useGetDataset,
   useListInsights,
-  useGenerateInsights,
   getGetDatasetQueryKey,
   getListInsightsQueryKey,
 } from "@workspace/api-client-react";
@@ -11,8 +11,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Lightbulb, TrendingUp, AlertTriangle, Search, BookOpen } from "lucide-react";
+import { ArrowLeft, Lightbulb, TrendingUp, AlertTriangle, Search, BookOpen, Sparkles, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TYPE_COLORS: Record<string, string> = {
@@ -34,12 +33,17 @@ const COL_TYPE_COLORS: Record<string, string> = {
   text: "bg-muted text-muted-foreground",
 };
 
+type AnalyzeStep = "idle" | "loading" | "done" | "error";
+
 export default function DatasetDetail() {
   const { id } = useParams<{ id: string }>();
   const numId = Number(id);
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const isRtl = i18n.language === "ar";
+
+  const [analyzeStep, setAnalyzeStep] = useState<AnalyzeStep>("idle");
+  const [analyzeMsg, setAnalyzeMsg] = useState("");
 
   const { data: dataset, isLoading: dsLoading } = useGetDataset(numId, {
     query: { enabled: !!numId, queryKey: getGetDatasetQueryKey(numId) },
@@ -48,13 +52,44 @@ export default function DatasetDetail() {
     { datasetId: numId },
     { query: { queryKey: getListInsightsQueryKey({ datasetId: numId }) } }
   );
-  const generateInsights = useGenerateInsights();
 
-  const handleGenerate = () => {
-    generateInsights.mutate(
-      { datasetId: numId },
-      { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListInsightsQueryKey({ datasetId: numId }) }) }
-    );
+  const handleAnalyze = async () => {
+    setAnalyzeStep("loading");
+    setAnalyzeMsg(isRtl ? "جاري التحليل…" : "Analyzing…");
+    try {
+      const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const response = await fetch(`${BASE}/api/datasets/${numId}/analyze`, { method: "POST" });
+      if (!response.body) throw new Error("No stream");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const payload = JSON.parse(line.slice(6));
+            if (payload.step === "done") {
+              setAnalyzeStep("done");
+              setAnalyzeMsg(isRtl ? payload.messageAr : payload.message);
+              queryClient.invalidateQueries({ queryKey: getListInsightsQueryKey({ datasetId: numId }) });
+            } else if (payload.error) {
+              setAnalyzeStep("error");
+              setAnalyzeMsg(payload.error);
+            } else {
+              setAnalyzeMsg(isRtl ? payload.messageAr : payload.message);
+            }
+          } catch { /* skip */ }
+        }
+      }
+    } catch {
+      setAnalyzeStep("error");
+      setAnalyzeMsg(isRtl ? "فشل التحليل. حاول مجدداً." : "Analysis failed. Please try again.");
+    }
   };
 
   if (dsLoading) {
@@ -144,26 +179,57 @@ export default function DatasetDetail() {
           <CardTitle className="text-base font-semibold flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-primary" />
             {t("datasets.insights")}
+            {insights && insights.length > 0 && (
+              <span className="text-xs font-normal text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                {insights.length}
+              </span>
+            )}
           </CardTitle>
           <Button
             size="sm"
             variant="outline"
-            onClick={handleGenerate}
-            disabled={generateInsights.isPending}
+            onClick={handleAnalyze}
+            disabled={analyzeStep === "loading"}
             className="gap-2"
           >
-            <Lightbulb className="h-3.5 w-3.5" />
-            {generateInsights.isPending ? t("common.loading") : t("datasets.generateInsights")}
+            {analyzeStep === "loading" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <Sparkles className="h-3.5 w-3.5" />
+            )}
+            {analyzeStep === "loading"
+              ? (isRtl ? "جاري التحليل…" : "Analyzing…")
+              : (isRtl ? "تحليل بالذكاء الاصطناعي" : "Run AI Analysis")}
           </Button>
         </CardHeader>
         <CardContent>
+          {analyzeStep === "loading" && (
+            <div className="flex items-center gap-3 p-3 mb-3 rounded-lg bg-primary/5 border border-primary/20">
+              <Loader2 className="h-4 w-4 text-primary animate-spin shrink-0" />
+              <p className="text-sm text-primary">{analyzeMsg}</p>
+            </div>
+          )}
+          {analyzeStep === "error" && (
+            <div className="flex items-center gap-3 p-3 mb-3 rounded-lg bg-destructive/5 border border-destructive/20">
+              <AlertTriangle className="h-4 w-4 text-destructive shrink-0" />
+              <p className="text-sm text-destructive">{analyzeMsg}</p>
+            </div>
+          )}
+          {analyzeStep === "done" && (
+            <div className="flex items-center gap-3 p-3 mb-3 rounded-lg bg-emerald-500/5 border border-emerald-500/20">
+              <Sparkles className="h-4 w-4 text-emerald-500 shrink-0" />
+              <p className="text-sm text-emerald-600 dark:text-emerald-400">{analyzeMsg}</p>
+            </div>
+          )}
           {insightsLoading ? (
             <div className="space-y-3">
               {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-14 w-full rounded-lg" />)}
             </div>
           ) : !insights?.length ? (
             <div className="text-center py-8 text-muted-foreground text-sm">
-              {isRtl ? "لا توجد رؤى بعد. انقر على توليد الرؤى." : "No insights yet. Click Generate Insights."}
+              {isRtl
+                ? "لا توجد رؤى بعد. انقر على «تحليل بالذكاء الاصطناعي»."
+                : "No insights yet. Click «Run AI Analysis» to generate them."}
             </div>
           ) : (
             <div className="space-y-3">
@@ -182,7 +248,9 @@ export default function DatasetDetail() {
                         {isRtl ? insight.textAr : insight.textEn}
                       </p>
                       {insight.value && (
-                        <span className="text-xs font-semibold text-primary mt-1 inline-block">{insight.value}</span>
+                        <span className="text-xs font-bold text-primary mt-1.5 inline-block bg-primary/10 px-2 py-0.5 rounded-full">
+                          {insight.value}
+                        </span>
                       )}
                     </div>
                   </div>

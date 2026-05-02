@@ -8,9 +8,8 @@ import {
   getListDatasetsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   AlertDialog,
@@ -22,7 +21,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Upload, Trash2, Database, ChevronRight, File } from "lucide-react";
+import { Upload, Trash2, Database, ChevronRight, File, Sparkles, CheckCircle2, Loader2, TrendingUp, Search, AlertTriangle, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Papa from "papaparse";
 
@@ -44,6 +43,41 @@ function detectColumnType(values: unknown[]): "number" | "date" | "category" | "
   return "text";
 }
 
+type AnalysisStep = "idle" | "reading" | "analyzing" | "saving" | "done" | "error";
+
+interface AnalysisState {
+  step: AnalysisStep;
+  message: string;
+  messageAr: string;
+  insights: Array<{
+    textEn: string;
+    textAr: string;
+    type: string;
+    metric: string;
+    value?: string;
+  }>;
+  datasetId: number | null;
+  datasetName: string;
+}
+
+const TYPE_ICONS: Record<string, React.ElementType> = {
+  trend: TrendingUp,
+  pattern: Search,
+  anomaly: AlertTriangle,
+  summary: BookOpen,
+};
+
+const TYPE_COLORS: Record<string, string> = {
+  trend: "bg-primary/10 text-primary",
+  pattern: "bg-secondary/10 text-secondary",
+  anomaly: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+  summary: "bg-muted text-muted-foreground",
+};
+
+const STEP_PROGRESS: Record<AnalysisStep, number> = {
+  idle: 0, reading: 15, analyzing: 55, saving: 85, done: 100, error: 0,
+};
+
 export default function Datasets() {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -53,13 +87,81 @@ export default function Datasets() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
-  const [uploading, setUploading] = useState(false);
 
   const isRtl = i18n.language === "ar";
 
+  const [analysis, setAnalysis] = useState<AnalysisState>({
+    step: "idle",
+    message: "",
+    messageAr: "",
+    insights: [],
+    datasetId: null,
+    datasetName: "",
+  });
+
+  const runAIAnalysis = useCallback(async (datasetId: number, datasetName: string) => {
+    setAnalysis((prev) => ({ ...prev, step: "reading", message: "Reading dataset…", messageAr: "قراءة البيانات…", datasetId, datasetName, insights: [] }));
+
+    try {
+      const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+      const response = await fetch(`${BASE}/api/datasets/${datasetId}/analyze`, {
+        method: "POST",
+      });
+
+      if (!response.body) throw new Error("No stream");
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const payload = JSON.parse(line.slice(6));
+            if (payload.error) {
+              setAnalysis((prev) => ({ ...prev, step: "error", message: payload.error, messageAr: "فشل التحليل" }));
+            } else if (payload.step === "done") {
+              setAnalysis((prev) => ({
+                ...prev,
+                step: "done",
+                message: payload.message,
+                messageAr: payload.messageAr,
+                insights: payload.insights ?? [],
+              }));
+              queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() });
+            } else {
+              setAnalysis((prev) => ({
+                ...prev,
+                step: payload.step as AnalysisStep,
+                message: payload.message,
+                messageAr: payload.messageAr,
+              }));
+            }
+          } catch {
+            // ignore parse errors
+          }
+        }
+      }
+    } catch (err) {
+      setAnalysis((prev) => ({
+        ...prev,
+        step: "error",
+        message: "Analysis failed. You can retry from the dataset detail page.",
+        messageAr: "فشل التحليل. يمكنك إعادة المحاولة من صفحة تفاصيل البيانات.",
+      }));
+    }
+  }, [queryClient]);
+
   const processFile = useCallback(
     (file: File) => {
-      setUploading(true);
+      setAnalysis({ step: "reading", message: "Parsing CSV file…", messageAr: "قراءة ملف CSV…", insights: [], datasetId: null, datasetName: file.name });
+
       Papa.parse(file, {
         header: true,
         skipEmptyLines: true,
@@ -81,18 +183,22 @@ export default function Datasets() {
               columns,
             },
             {
-              onSuccess: () => {
+              onSuccess: (newDataset) => {
                 queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() });
-                setUploading(false);
+                runAIAnalysis(newDataset.id, newDataset.name);
               },
-              onError: () => setUploading(false),
+              onError: () => {
+                setAnalysis((prev) => ({ ...prev, step: "error", message: "Failed to save dataset.", messageAr: "فشل حفظ مجموعة البيانات." }));
+              },
             }
           );
         },
-        error: () => setUploading(false),
+        error: () => {
+          setAnalysis((prev) => ({ ...prev, step: "error", message: "Failed to parse CSV.", messageAr: "فشل قراءة ملف CSV." }));
+        },
       });
     },
-    [createDataset, queryClient]
+    [createDataset, queryClient, runAIAnalysis]
   );
 
   const handleDrop = (e: React.DragEvent) => {
@@ -108,20 +214,6 @@ export default function Datasets() {
     e.target.value = "";
   };
 
-  const confirmDelete = (id: number) => setDeleteId(id);
-  const doDelete = () => {
-    if (deleteId == null) return;
-    deleteDataset.mutate(
-      { id: deleteId },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() });
-          setDeleteId(null);
-        },
-      }
-    );
-  };
-
   const statusColors: Record<string, string> = {
     ready: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
     processing: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
@@ -133,15 +225,16 @@ export default function Datasets() {
     error: t("datasets.error"),
   };
 
+  const isAnalyzing = analysis.step !== "idle";
+  const progress = STEP_PROGRESS[analysis.step];
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-foreground">{t("datasets.title")}</h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {isRtl ? "ارفع وأدِر مجموعات بياناتك" : "Upload and manage your datasets"}
-          </p>
-        </div>
+      <div>
+        <h1 className="text-2xl font-bold text-foreground">{t("datasets.title")}</h1>
+        <p className="text-sm text-muted-foreground mt-1">
+          {isRtl ? "ارفع ملف CSV وسيبدأ الذكاء الاصطناعي بالتحليل فوراً" : "Upload a CSV and AI analysis starts instantly"}
+        </p>
       </div>
 
       {/* Upload area */}
@@ -149,27 +242,165 @@ export default function Datasets() {
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={() => !isAnalyzing && fileInputRef.current?.click()}
         className={cn(
-          "border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors",
+          "border-2 border-dashed rounded-xl p-10 text-center transition-colors",
+          isAnalyzing ? "cursor-default opacity-70" : "cursor-pointer",
           dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/30"
         )}
       >
         <input ref={fileInputRef} type="file" accept=".csv" className="hidden" onChange={handleFileChange} />
-        <Upload className={cn("h-8 w-8 mx-auto mb-3", dragging ? "text-primary" : "text-muted-foreground")} />
-        <p className="text-sm font-medium text-foreground">{t("datasets.upload")}</p>
-        <p className="text-xs text-muted-foreground mt-1">{t("datasets.uploadDescription")}</p>
-        {uploading && (
-          <p className="text-xs text-primary mt-2 font-medium">{t("datasets.processing")}</p>
-        )}
+        <div className="flex flex-col items-center gap-3">
+          <div className={cn(
+            "w-12 h-12 rounded-xl flex items-center justify-center",
+            dragging ? "bg-primary/15" : "bg-muted"
+          )}>
+            <Upload className={cn("h-6 w-6", dragging ? "text-primary" : "text-muted-foreground")} />
+          </div>
+          <div>
+            <p className="text-sm font-medium text-foreground">{t("datasets.upload")}</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{t("datasets.uploadDescription")}</p>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-primary font-medium bg-primary/10 px-3 py-1 rounded-full">
+            <Sparkles className="h-3 w-3" />
+            {isRtl ? "تحليل ذكاء اصطناعي فوري" : "Instant AI analysis on upload"}
+          </div>
+        </div>
       </div>
+
+      {/* AI Analysis Panel */}
+      {isAnalyzing && (
+        <Card className={cn(
+          "border-2 transition-colors",
+          analysis.step === "done" ? "border-emerald-500/40 bg-emerald-500/5" :
+          analysis.step === "error" ? "border-destructive/40 bg-destructive/5" :
+          "border-primary/40 bg-primary/5"
+        )}>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold flex items-center gap-2">
+              {analysis.step === "done" ? (
+                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              ) : analysis.step === "error" ? (
+                <AlertTriangle className="h-4 w-4 text-destructive" />
+              ) : (
+                <Loader2 className="h-4 w-4 text-primary animate-spin" />
+              )}
+              <span className={cn(
+                analysis.step === "done" ? "text-emerald-600 dark:text-emerald-400" :
+                analysis.step === "error" ? "text-destructive" : "text-primary"
+              )}>
+                {analysis.step === "done"
+                  ? (isRtl ? "اكتمل التحليل" : "Analysis Complete")
+                  : analysis.step === "error"
+                  ? (isRtl ? "خطأ في التحليل" : "Analysis Error")
+                  : (isRtl ? "جاري التحليل بالذكاء الاصطناعي" : "AI Analysis Running")}
+              </span>
+              <span className="text-xs text-muted-foreground font-normal ms-auto truncate max-w-xs">
+                {analysis.datasetName}
+              </span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Progress bar */}
+            {analysis.step !== "done" && analysis.step !== "error" && (
+              <div className="space-y-1.5">
+                <div className="h-1.5 w-full bg-border rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-primary rounded-full transition-all duration-700"
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  {isRtl ? analysis.messageAr : analysis.message}
+                </p>
+              </div>
+            )}
+
+            {/* Steps indicator */}
+            {analysis.step !== "error" && analysis.step !== "done" && (
+              <div className="flex items-center gap-3 text-xs">
+                {[
+                  { key: "reading", labelEn: "Reading", labelAr: "قراءة" },
+                  { key: "analyzing", labelEn: "Analyzing", labelAr: "تحليل" },
+                  { key: "saving", labelEn: "Saving", labelAr: "حفظ" },
+                ].map(({ key, labelEn, labelAr }, i, arr) => {
+                  const stepOrder: AnalysisStep[] = ["reading", "analyzing", "saving", "done"];
+                  const currentIdx = stepOrder.indexOf(analysis.step);
+                  const thisIdx = stepOrder.indexOf(key as AnalysisStep);
+                  const done = currentIdx > thisIdx;
+                  const active = currentIdx === thisIdx;
+                  return (
+                    <div key={key} className="flex items-center gap-2">
+                      <div className={cn(
+                        "w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold",
+                        done ? "bg-emerald-500 text-white" :
+                        active ? "bg-primary text-primary-foreground" :
+                        "bg-muted text-muted-foreground"
+                      )}>
+                        {done ? "✓" : i + 1}
+                      </div>
+                      <span className={cn(active ? "text-foreground font-medium" : "text-muted-foreground")}>
+                        {isRtl ? labelAr : labelEn}
+                      </span>
+                      {i < arr.length - 1 && <span className="text-border">→</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Insights results */}
+            {analysis.step === "done" && analysis.insights.length > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide">
+                  {isRtl ? "الرؤى المُولَّدة" : "Generated Insights"}
+                </p>
+                <div className="grid gap-2">
+                  {analysis.insights.map((insight, i) => {
+                    const Icon = TYPE_ICONS[insight.type] ?? Sparkles;
+                    return (
+                      <div key={i} className="flex items-start gap-3 p-3 rounded-lg bg-background border border-border">
+                        <div className={cn("w-6 h-6 rounded-md flex items-center justify-center shrink-0 mt-0.5", TYPE_COLORS[insight.type] ?? "bg-muted")}>
+                          <Icon className="h-3 w-3" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm text-foreground leading-relaxed">
+                            {isRtl ? insight.textAr : insight.textEn}
+                          </p>
+                          {insight.value && (
+                            <span className="inline-block text-xs font-bold text-primary mt-1 bg-primary/10 px-2 py-0.5 rounded-full">
+                              {insight.value}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+                {analysis.datasetId && (
+                  <Link href={`/datasets/${analysis.datasetId}`}>
+                    <Button size="sm" variant="outline" className="w-full mt-2 gap-2">
+                      <ChevronRight className="h-3.5 w-3.5" />
+                      {isRtl ? "عرض تفاصيل البيانات" : "View Full Dataset Details"}
+                    </Button>
+                  </Link>
+                )}
+              </div>
+            )}
+
+            {analysis.step === "error" && (
+              <p className="text-sm text-destructive">
+                {isRtl ? analysis.messageAr : analysis.message}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       {/* Dataset list */}
       {isLoading ? (
         <div className="space-y-3">
-          {[...Array(3)].map((_, i) => (
-            <Skeleton key={i} className="h-20 w-full rounded-xl" />
-          ))}
+          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
         </div>
       ) : !datasets?.length ? (
         <Card className="border-card-border">
@@ -181,7 +412,13 @@ export default function Datasets() {
       ) : (
         <div className="space-y-3">
           {datasets.map((ds) => (
-            <Card key={ds.id} className="border-card-border hover:border-primary/30 transition-colors">
+            <Card
+              key={ds.id}
+              className={cn(
+                "border-card-border hover:border-primary/30 transition-colors",
+                analysis.datasetId === ds.id && analysis.step !== "idle" && "ring-2 ring-primary/30"
+              )}
+            >
               <CardContent className="p-4">
                 <div className="flex items-center gap-4">
                   <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
@@ -208,7 +445,7 @@ export default function Datasets() {
                       variant="ghost"
                       size="icon"
                       className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
-                      onClick={(e) => { e.stopPropagation(); confirmDelete(ds.id); }}
+                      onClick={(e) => { e.stopPropagation(); setDeleteId(ds.id); }}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -233,7 +470,16 @@ export default function Datasets() {
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-            <AlertDialogAction onClick={doDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+            <AlertDialogAction
+              onClick={() => {
+                if (deleteId == null) return;
+                deleteDataset.mutate(
+                  { id: deleteId },
+                  { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() }); setDeleteId(null); } }
+                );
+              }}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
               {t("common.delete")}
             </AlertDialogAction>
           </AlertDialogFooter>

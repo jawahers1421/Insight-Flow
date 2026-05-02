@@ -48,12 +48,22 @@ lib/
 - `GET/PUT /api/preferences` — User preferences (language, theme)
 - `GET/POST/DELETE /api/datasets` — Dataset management
 - `GET /api/datasets/:id` — Dataset detail
+- `POST /api/datasets/:id/analyze` — Real AI analysis via OpenAI (SSE streaming, stores insights in DB)
 - `GET/POST/DELETE /api/dashboards` — Dashboard management
 - `GET/PUT/DELETE /api/dashboards/:id` — Dashboard detail
 - `GET/POST/DELETE /api/dashboards/:id/charts` — Chart management
-- `GET/POST /api/insights` — AI insights (per dataset)
+- `GET /api/insights` — AI insights list (per dataset)
 - `GET /api/stats` — Summary statistics
 - `GET /api/activity` — Recent activity feed
+
+## AI Integration
+
+- Uses Replit AI Integrations proxy for OpenAI (`@workspace/integrations-openai-ai-server`)
+- Env vars auto-provisioned: `AI_INTEGRATIONS_OPENAI_BASE_URL`, `AI_INTEGRATIONS_OPENAI_API_KEY`
+- Route: `POST /api/datasets/:id/analyze` streams SSE events (reading → analyzing → saving → done)
+- Generates 6 bilingual insights (textEn + textAr) per dataset, stored in `insightsTable`
+- Frontend auto-triggers analysis after CSV upload with real-time progress panel
+- Dataset detail page has "Run AI Analysis" button that re-analyzes at any time
 
 ## Key Commands
 
