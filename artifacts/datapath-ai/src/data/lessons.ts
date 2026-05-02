@@ -22,6 +22,9 @@ export type Lesson = {
   titleEn: string;
   titleAr: string;
   xpReward: number;
+  videoId?: string;
+  videoTitleEn?: string;
+  videoTitleAr?: string;
   steps: LessonStep[];
 };
 
@@ -33,6 +36,7 @@ export const lessons: Lesson[] = [
   {
     id: "a1-l1", moduleId: "a1", pathId: "analyst", order: 1,
     titleEn: "Variables & Data Types", titleAr: "المتغيرات وأنواع البيانات", xpReward: 20,
+    videoId: "kqtD5dpn9C8", videoTitleEn: "Python for Beginners – Mosh", videoTitleAr: "Python للمبتدئين – Mosh",
     steps: [
       {
         type: "text", titleEn: "What is a Variable?", titleAr: "ما هو المتغير؟",
@@ -55,6 +59,7 @@ export const lessons: Lesson[] = [
   {
     id: "a1-l2", moduleId: "a1", pathId: "analyst", order: 2,
     titleEn: "Lists & Loops", titleAr: "القوائم والحلقات", xpReward: 20,
+    videoId: "W8KRzm-HUcc", videoTitleEn: "Python Lists – Corey Schafer", videoTitleAr: "قوائم Python – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Lists: Ordered Collections", titleAr: "القوائم: مجموعات مرتبة",
@@ -77,6 +82,7 @@ export const lessons: Lesson[] = [
   {
     id: "a1-l3", moduleId: "a1", pathId: "analyst", order: 3,
     titleEn: "Functions", titleAr: "الدوال", xpReward: 20,
+    videoId: "9Os0o3wzS_I", videoTitleEn: "Python Functions – Corey Schafer", videoTitleAr: "دوال Python – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Reusable Blocks of Code", titleAr: "كتل كود قابلة لإعادة الاستخدام",
@@ -103,6 +109,7 @@ export const lessons: Lesson[] = [
   {
     id: "a2-l1", moduleId: "a2", pathId: "analyst", order: 1,
     titleEn: "Dictionaries", titleAr: "القواميس", xpReward: 20,
+    videoId: "daefaLgNkw0", videoTitleEn: "Python Dictionaries – Corey Schafer", videoTitleAr: "قواميس Python – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Key-Value Storage", titleAr: "التخزين بالمفاتيح والقيم",
@@ -126,6 +133,7 @@ export const lessons: Lesson[] = [
   {
     id: "a2-l2", moduleId: "a2", pathId: "analyst", order: 2,
     titleEn: "Sets & Tuples", titleAr: "المجموعات والصفوف", xpReward: 20,
+    videoId: "sBvaPopWOmQ", videoTitleEn: "Python Sets – Corey Schafer", videoTitleAr: "المجموعات في Python – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Two More Data Structures", titleAr: "هيكلان آخران للبيانات",
@@ -149,6 +157,7 @@ export const lessons: Lesson[] = [
   {
     id: "a2-l3", moduleId: "a2", pathId: "analyst", order: 3,
     titleEn: "List Comprehensions", titleAr: "تعبيرات القوائم", xpReward: 25,
+    videoId: "3dt4OGnU5sM", videoTitleEn: "List Comprehensions – Corey Schafer", videoTitleAr: "تعبيرات القوائم – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Pythonic One-Liners", titleAr: "أسلوب Python في سطر واحد",
@@ -176,6 +185,7 @@ export const lessons: Lesson[] = [
   {
     id: "a3-l1", moduleId: "a3", pathId: "analyst", order: 1,
     titleEn: "Introduction to Pandas", titleAr: "مقدمة في Pandas", xpReward: 25,
+    videoId: "vmEHCJofslg", videoTitleEn: "Pandas Tutorial Part 1 – Corey Schafer", videoTitleAr: "شرح Pandas الجزء 1 – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "What is Pandas?", titleAr: "ما هو Pandas؟",
@@ -199,6 +209,7 @@ export const lessons: Lesson[] = [
   {
     id: "a3-l2", moduleId: "a3", pathId: "analyst", order: 2,
     titleEn: "Filtering & Selecting Data", titleAr: "تصفية البيانات واختيارها", xpReward: 25,
+    videoId: "zmdjNSmRXF4", videoTitleEn: "Pandas Filtering – Corey Schafer", videoTitleAr: "التصفية في Pandas – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "Slicing Your Data", titleAr: "تقطيع بياناتك",
@@ -222,6 +233,7 @@ export const lessons: Lesson[] = [
   {
     id: "a3-l3", moduleId: "a3", pathId: "analyst", order: 3,
     titleEn: "GroupBy & Aggregation", titleAr: "التجميع والإجماع", xpReward: 30,
+    videoId: "txMdrV1Ut64", videoTitleEn: "Pandas GroupBy – Keith Galli", videoTitleAr: "GroupBy في Pandas – Keith Galli",
     steps: [
       {
         type: "text", titleEn: "Summarize Your Data", titleAr: "لخّص بياناتك",
@@ -249,6 +261,7 @@ export const lessons: Lesson[] = [
   {
     id: "a4-l1", moduleId: "a4", pathId: "analyst", order: 1,
     titleEn: "Why Visualize Data?", titleAr: "لماذا نُصوّر البيانات؟", xpReward: 20,
+    videoId: "a9UrKTVEeZA", videoTitleEn: "Matplotlib Tutorial – Corey Schafer", videoTitleAr: "شرح Matplotlib – Corey Schafer",
     steps: [
       {
         type: "text", titleEn: "A Picture is Worth 1000 Rows", titleAr: "صورة تساوي 1000 صف",
@@ -272,6 +285,7 @@ export const lessons: Lesson[] = [
   {
     id: "a4-l2", moduleId: "a4", pathId: "analyst", order: 2,
     titleEn: "Matplotlib Basics", titleAr: "أساسيات Matplotlib", xpReward: 25,
+    videoId: "UO98trhGGVQ", videoTitleEn: "Matplotlib Crash Course – freeCodeCamp", videoTitleAr: "دورة Matplotlib المكثفة – freeCodeCamp",
     steps: [
       {
         type: "text", titleEn: "Python's Plotting Library", titleAr: "مكتبة الرسم في Python",
@@ -299,6 +313,7 @@ export const lessons: Lesson[] = [
   {
     id: "a5-l1", moduleId: "a5", pathId: "analyst", order: 1,
     titleEn: "Descriptive Statistics", titleAr: "الإحصاء الوصفي", xpReward: 25,
+    videoId: "xxpc-HPKN28", videoTitleEn: "Statistics Fundamentals – StatQuest", videoTitleAr: "أساسيات الإحصاء – StatQuest",
     steps: [
       {
         type: "text", titleEn: "Summarizing Data with Numbers", titleAr: "تلخيص البيانات بالأرقام",
@@ -322,6 +337,7 @@ export const lessons: Lesson[] = [
   {
     id: "a5-l2", moduleId: "a5", pathId: "analyst", order: 2,
     titleEn: "Correlation", titleAr: "الارتباط", xpReward: 25,
+    videoId: "xZ_z8KWkhXE", videoTitleEn: "Correlation – StatQuest", videoTitleAr: "الارتباط – StatQuest",
     steps: [
       {
         type: "text", titleEn: "How Variables Relate", titleAr: "كيف ترتبط المتغيرات",
@@ -349,6 +365,7 @@ export const lessons: Lesson[] = [
   {
     id: "e1-l1", moduleId: "e1", pathId: "engineer", order: 1,
     titleEn: "What is SQL?", titleAr: "ما هو SQL؟", xpReward: 20,
+    videoId: "HXV3zeQKqGY", videoTitleEn: "SQL Full Course – freeCodeCamp", videoTitleAr: "دورة SQL الكاملة – freeCodeCamp",
     steps: [
       {
         type: "text", titleEn: "The Language of Databases", titleAr: "لغة قواعد البيانات",
@@ -372,6 +389,7 @@ export const lessons: Lesson[] = [
   {
     id: "e1-l2", moduleId: "e1", pathId: "engineer", order: 2,
     titleEn: "Filtering with WHERE", titleAr: "التصفية باستخدام WHERE", xpReward: 20,
+    videoId: "HXV3zeQKqGY", videoTitleEn: "SQL Full Course – freeCodeCamp", videoTitleAr: "دورة SQL الكاملة – freeCodeCamp",
     steps: [
       {
         type: "text", titleEn: "Narrowing Your Results", titleAr: "تضييق نطاق النتائج",
@@ -395,6 +413,7 @@ export const lessons: Lesson[] = [
   {
     id: "e1-l3", moduleId: "e1", pathId: "engineer", order: 3,
     titleEn: "GROUP BY & Aggregates", titleAr: "GROUP BY والتجميع", xpReward: 25,
+    videoId: "HXV3zeQKqGY", videoTitleEn: "SQL Full Course – freeCodeCamp", videoTitleAr: "دورة SQL الكاملة – freeCodeCamp",
     steps: [
       {
         type: "text", titleEn: "Summarizing with SQL", titleAr: "التلخيص بـ SQL",
@@ -422,6 +441,7 @@ export const lessons: Lesson[] = [
   {
     id: "e2-l1", moduleId: "e2", pathId: "engineer", order: 1,
     titleEn: "Tables & Relationships", titleAr: "الجداول والعلاقات", xpReward: 20,
+    videoId: "ztHopE5Wnpc", videoTitleEn: "Database Design – Lucid Software", videoTitleAr: "تصميم قواعد البيانات – Lucid Software",
     steps: [
       {
         type: "text", titleEn: "How Databases Are Organized", titleAr: "كيف تُنظَّم قواعد البيانات",
@@ -445,6 +465,7 @@ export const lessons: Lesson[] = [
   {
     id: "e2-l2", moduleId: "e2", pathId: "engineer", order: 2,
     titleEn: "JOINs", titleAr: "الربط (JOIN)", xpReward: 30,
+    videoId: "Jh_pvk48jHA", videoTitleEn: "SQL Joins – Programming with Mosh", videoTitleAr: "روابط SQL – Programming with Mosh",
     steps: [
       {
         type: "text", titleEn: "Combining Tables", titleAr: "دمج الجداول",
@@ -472,6 +493,7 @@ export const lessons: Lesson[] = [
   {
     id: "e3-l1", moduleId: "e3", pathId: "engineer", order: 1,
     titleEn: "What is a Data Pipeline?", titleAr: "ما هو مسار البيانات؟", xpReward: 20,
+    videoId: "VtzvF17ysbc", videoTitleEn: "Data Pipelines Explained – IBM Technology", videoTitleAr: "شرح مسارات البيانات – IBM Technology",
     steps: [
       {
         type: "text", titleEn: "Moving Data from A to B", titleAr: "نقل البيانات من أ إلى ب",
@@ -495,6 +517,7 @@ export const lessons: Lesson[] = [
   {
     id: "e3-l2", moduleId: "e3", pathId: "engineer", order: 2,
     titleEn: "Data Quality & Validation", titleAr: "جودة البيانات والتحقق منها", xpReward: 25,
+    videoId: "WDPH4G2QlAg", videoTitleEn: "Data Quality Explained – IBM Technology", videoTitleAr: "شرح جودة البيانات – IBM Technology",
     steps: [
       {
         type: "text", titleEn: "Garbage In, Garbage Out", titleAr: "مهملات تدخل، مهملات تخرج",
@@ -522,6 +545,7 @@ export const lessons: Lesson[] = [
   {
     id: "e4-l1", moduleId: "e4", pathId: "engineer", order: 1,
     titleEn: "Object Storage Fundamentals", titleAr: "أساسيات التخزين الكائني", xpReward: 20,
+    videoId: "_I14_sXHO8U", videoTitleEn: "AWS S3 Explained – Amazon Web Services", videoTitleAr: "شرح AWS S3 – Amazon Web Services",
     steps: [
       {
         type: "text", titleEn: "Files in the Cloud", titleAr: "الملفات في السحابة",
@@ -549,6 +573,7 @@ export const lessons: Lesson[] = [
   {
     id: "e5-l1", moduleId: "e5", pathId: "engineer", order: 1,
     titleEn: "Batch vs Streaming", titleAr: "المعالجة الدفعية مقابل الآنية", xpReward: 20,
+    videoId: "Ch5VhJzaoaI", videoTitleEn: "Apache Kafka Explained – IBM Technology", videoTitleAr: "شرح Apache Kafka – IBM Technology",
     steps: [
       {
         type: "text", titleEn: "Two Ways to Process Data", titleAr: "طريقتان لمعالجة البيانات",

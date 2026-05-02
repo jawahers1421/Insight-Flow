@@ -6,6 +6,75 @@ import { useGameState } from "@/hooks/useGameState";
 import { getLessonsForModule } from "@/data/lessons";
 import type { LessonStep, Lesson } from "@/data/lessons";
 
+// ── YouTube Video Player ──────────────────────────────────────────────
+
+function VideoPlayer({ videoId, titleEn, titleAr, isAr }: {
+  videoId: string;
+  titleEn?: string;
+  titleAr?: string;
+  isAr: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const title = isAr ? (titleAr ?? titleEn) : (titleEn ?? titleAr);
+  return (
+    <div className="rounded-xl border border-border/50 overflow-hidden bg-card/40">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/30 transition-colors group"
+      >
+        {/* YouTube icon */}
+        <span className="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center flex-shrink-0 shadow-sm">
+          <svg viewBox="0 0 24 24" fill="white" className="w-4 h-4">
+            <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>
+          </svg>
+        </span>
+        <div className="flex-1 text-left">
+          <p className="text-xs font-semibold text-foreground/80 leading-tight">
+            {isAr ? "فيديو داعم" : "Supporting Video"}
+          </p>
+          {title && (
+            <p className="text-xs text-muted-foreground mt-0.5 truncate">{title}</p>
+          )}
+        </div>
+        <span className={`text-muted-foreground transition-transform duration-300 text-sm ${open ? "rotate-180" : ""}`}>▾</span>
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            className="overflow-hidden"
+          >
+            <div className="relative w-full" style={{ paddingBottom: "56.25%" }}>
+              <iframe
+                className="absolute inset-0 w-full h-full"
+                src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
+                title={title ?? "Video"}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+              />
+            </div>
+            <div className="px-4 py-2 border-t border-border/30">
+              <a
+                href={`https://www.youtube.com/watch?v=${videoId}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs text-red-400 hover:text-red-300 transition-colors"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {isAr ? "فتح في يوتيوب ↗" : "Open on YouTube ↗"}
+              </a>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 // ── Step renderers ────────────────────────────────────────────────────
 
 function TextStep({ step, isAr }: { step: LessonStep; isAr: boolean }) {
@@ -335,6 +404,16 @@ function LessonViewer({ lesson, isAr }: { lesson: Lesson; isAr: boolean }) {
       <h1 className="text-lg font-bold text-muted-foreground">
         {isAr ? lesson.titleAr : lesson.titleEn}
       </h1>
+
+      {/* YouTube video */}
+      {lesson.videoId && (
+        <VideoPlayer
+          videoId={lesson.videoId}
+          titleEn={lesson.videoTitleEn}
+          titleAr={lesson.videoTitleAr}
+          isAr={isAr}
+        />
+      )}
 
       {/* Step content */}
       <AnimatePresence mode="wait">
