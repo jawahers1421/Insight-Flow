@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ThemeProvider, useTheme } from "@/components/theme-provider";
 import { useGetPreferences, getGetPreferencesQueryKey } from "@workspace/api-client-react";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import NotFound from "@/pages/not-found";
@@ -17,22 +17,40 @@ import DashboardDetail from "@/pages/dashboards/detail";
 import Settings from "@/pages/settings";
 import Layout from "@/components/layout";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      staleTime: 30_000,
+    },
+  },
+});
+
+function applyLang(lang: string) {
+  const isAr = lang === "ar";
+  document.documentElement.dir = isAr ? "rtl" : "ltr";
+  document.documentElement.lang = lang;
+}
 
 function AppContent() {
   const { i18n } = useTranslation();
   const { data: preferences } = useGetPreferences({ query: { queryKey: getGetPreferencesQueryKey() } });
   const { setTheme } = useTheme();
+  const appliedLang = useRef<string | null>(null);
+  const appliedTheme = useRef<string | null>(null);
 
   useEffect(() => {
-    if (preferences) {
+    if (!preferences) return;
+    if (appliedLang.current !== preferences.language) {
+      appliedLang.current = preferences.language;
       i18n.changeLanguage(preferences.language);
-      const isAr = preferences.language === "ar";
-      document.documentElement.dir = isAr ? "rtl" : "ltr";
-      document.documentElement.lang = preferences.language;
+      applyLang(preferences.language);
+    }
+    if (appliedTheme.current !== preferences.theme) {
+      appliedTheme.current = preferences.theme;
       setTheme(preferences.theme);
     }
-  }, [preferences, i18n, setTheme]);
+  }, [preferences?.language, preferences?.theme]);
 
   return (
     <Switch>
