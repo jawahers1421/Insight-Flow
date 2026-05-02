@@ -6,11 +6,12 @@ import {
   useListCharts,
   useCreateChart,
   useDeleteChart,
+  useUpdateChart,
   getGetDashboardQueryKey,
   getListChartsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,13 +24,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   BarChart,
   Bar,
   LineChart,
@@ -38,6 +32,8 @@ import {
   Pie,
   AreaChart,
   Area,
+  ScatterChart,
+  Scatter,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -45,7 +41,19 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
-import { ArrowLeft, Plus, Trash2, BarChart2 } from "lucide-react";
+import {
+  ArrowLeft,
+  Plus,
+  Trash2,
+  BarChart2,
+  BarChartHorizontal,
+  LineChart as LineIcon,
+  AreaChart as AreaIcon,
+  PieChart as PieIcon,
+  ScatterChart as ScatterIcon,
+  Gauge,
+  Loader2,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const DEMO_DATA = [
@@ -62,18 +70,51 @@ const PIE_DATA = [
   { name: "East", value: 18 },
   { name: "West", value: 12 },
 ];
-const COLORS = ["hsl(243,75%,59%)", "hsl(181,74%,39%)", "hsl(200,90%,40%)", "hsl(260,60%,60%)"];
+const SCATTER_DATA = [
+  { x: 10, y: 30 }, { x: 40, y: 60 }, { x: 20, y: 45 },
+  { x: 60, y: 80 }, { x: 35, y: 55 }, { x: 75, y: 90 },
+];
+const COLORS = [
+  "hsl(243,75%,59%)",
+  "hsl(181,74%,39%)",
+  "hsl(200,90%,40%)",
+  "hsl(260,60%,60%)",
+];
 
-const CHART_TYPES = ["bar", "line", "pie", "area", "scatter", "kpi"] as const;
+type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "kpi";
 
-function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: string; titleAr?: string | null; isRtl: boolean }) {
+const CHART_TYPE_OPTIONS: {
+  value: ChartType;
+  labelEn: string;
+  labelAr: string;
+  Icon: React.ElementType;
+}[] = [
+  { value: "bar",     labelEn: "Bar",     labelAr: "أعمدة",  Icon: BarChart2 },
+  { value: "line",    labelEn: "Line",    labelAr: "خطي",    Icon: LineIcon },
+  { value: "area",    labelEn: "Area",    labelAr: "مساحة",  Icon: AreaIcon },
+  { value: "pie",     labelEn: "Pie",     labelAr: "دائري",  Icon: PieIcon },
+  { value: "scatter", labelEn: "Scatter", labelAr: "نقاط",   Icon: ScatterIcon },
+  { value: "kpi",     labelEn: "KPI",     labelAr: "KPI",    Icon: Gauge },
+];
+
+function ChartPreview({
+  type,
+  title,
+  titleAr,
+  isRtl,
+}: {
+  type: string;
+  title: string;
+  titleAr?: string | null;
+  isRtl: boolean;
+}) {
   const label = isRtl ? (titleAr ?? title) : title;
 
   if (type === "kpi") {
     return (
-      <div className="flex flex-col items-center justify-center h-full py-6">
-        <p className="text-3xl font-bold text-primary">$52.4K</p>
-        <p className="text-sm text-muted-foreground mt-1">{label}</p>
+      <div className="flex flex-col items-center justify-center h-40 py-4">
+        <p className="text-4xl font-bold text-primary">$52.4K</p>
+        <p className="text-sm text-muted-foreground mt-2 text-center">{label}</p>
       </div>
     );
   }
@@ -84,8 +125,8 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
         return (
           <BarChart data={DEMO_DATA}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <YAxis tick={{ fontSize: 10 }} />
             <Tooltip />
             <Bar dataKey="value" fill={COLORS[0]} radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -94,8 +135,8 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
         return (
           <LineChart data={DEMO_DATA}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <YAxis tick={{ fontSize: 10 }} />
             <Tooltip />
             <Line type="monotone" dataKey="value" stroke={COLORS[0]} strokeWidth={2} dot={{ r: 3 }} />
           </LineChart>
@@ -104,8 +145,8 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
         return (
           <AreaChart data={DEMO_DATA}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <YAxis tick={{ fontSize: 10 }} />
             <Tooltip />
             <Area type="monotone" dataKey="value" stroke={COLORS[0]} fill={`${COLORS[0]}33`} strokeWidth={2} />
           </AreaChart>
@@ -113,7 +154,7 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
       case "pie":
         return (
           <PieChart>
-            <Pie data={PIE_DATA} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={({ name }) => name}>
+            <Pie data={PIE_DATA} cx="50%" cy="50%" outerRadius={65} dataKey="value" label={({ name }) => name}>
               {PIE_DATA.map((_, i) => (
                 <Cell key={i} fill={COLORS[i % COLORS.length]} />
               ))}
@@ -121,12 +162,22 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
             <Tooltip />
           </PieChart>
         );
+      case "scatter":
+        return (
+          <ScatterChart>
+            <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
+            <XAxis dataKey="x" tick={{ fontSize: 10 }} name="X" />
+            <YAxis dataKey="y" tick={{ fontSize: 10 }} name="Y" />
+            <Tooltip cursor={{ strokeDasharray: "3 3" }} />
+            <Scatter data={SCATTER_DATA} fill={COLORS[0]} />
+          </ScatterChart>
+        );
       default:
         return (
           <BarChart data={DEMO_DATA}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-            <YAxis tick={{ fontSize: 11 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <YAxis tick={{ fontSize: 10 }} />
             <Tooltip />
             <Bar dataKey="value" fill={COLORS[1]} radius={[3, 3, 0, 0]} />
           </BarChart>
@@ -135,11 +186,76 @@ function ChartPreview({ type, title, titleAr, isRtl }: { type: string; title: st
   })();
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <p className="text-sm font-medium text-foreground">{label}</p>
-      <ResponsiveContainer width="100%" height={180}>
+      <ResponsiveContainer width="100%" height={165}>
         {chart}
       </ResponsiveContainer>
+    </div>
+  );
+}
+
+function ChartTypeSwitcher({
+  chartId,
+  current,
+  isRtl,
+  dashboardId,
+}: {
+  chartId: number;
+  current: string;
+  isRtl: boolean;
+  dashboardId: number;
+}) {
+  const queryClient = useQueryClient();
+  const updateChart = useUpdateChart();
+  const [pending, setPending] = useState<ChartType | null>(null);
+
+  const handleSwitch = (type: ChartType) => {
+    if (type === current || updateChart.isPending) return;
+    setPending(type);
+    updateChart.mutate(
+      { id: chartId, data: { type } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListChartsQueryKey(dashboardId) });
+          setPending(null);
+        },
+        onError: () => setPending(null),
+      }
+    );
+  };
+
+  return (
+    <div className="flex items-center gap-1 pt-2 border-t border-border mt-2 flex-wrap">
+      <span className="text-[10px] text-muted-foreground uppercase tracking-wide me-1 shrink-0">
+        {isRtl ? "النوع" : "Type"}
+      </span>
+      {CHART_TYPE_OPTIONS.map(({ value, labelEn, labelAr, Icon }) => {
+        const isActive = current === value;
+        const isLoading = pending === value;
+        return (
+          <button
+            key={value}
+            onClick={() => handleSwitch(value)}
+            disabled={updateChart.isPending}
+            title={isRtl ? labelAr : labelEn}
+            className={cn(
+              "flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium transition-all border",
+              isActive
+                ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                : "bg-background text-muted-foreground border-border hover:border-primary/50 hover:text-foreground hover:bg-muted/50",
+              updateChart.isPending && !isActive && "opacity-50 cursor-not-allowed"
+            )}
+          >
+            {isLoading ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Icon className="h-3 w-3" />
+            )}
+            <span>{isRtl ? labelAr : labelEn}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -163,12 +279,20 @@ export default function DashboardDetail() {
   const [open, setOpen] = useState(false);
   const [chartTitle, setChartTitle] = useState("");
   const [chartTitleAr, setChartTitleAr] = useState("");
-  const [chartType, setChartType] = useState<string>("bar");
+  const [chartType, setChartType] = useState<ChartType>("bar");
 
   const handleCreate = () => {
     if (!chartTitle.trim()) return;
     createChart.mutate(
-      { id: numId, data: { title: chartTitle.trim(), titleAr: chartTitleAr.trim() || undefined, type: chartType as any, position: charts?.length ?? 0 } },
+      {
+        id: numId,
+        data: {
+          title: chartTitle.trim(),
+          titleAr: chartTitleAr.trim() || undefined,
+          type: chartType,
+          position: charts?.length ?? 0,
+        },
+      },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListChartsQueryKey(numId) });
@@ -199,7 +323,7 @@ export default function DashboardDetail() {
       <div className="space-y-4">
         <Skeleton className="h-8 w-64" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-52 rounded-xl" />)}
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)}
         </div>
       </div>
     );
@@ -207,6 +331,7 @@ export default function DashboardDetail() {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-4">
           <Link href="/dashboards">
@@ -229,9 +354,10 @@ export default function DashboardDetail() {
         </Button>
       </div>
 
+      {/* Charts grid */}
       {chartsLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-52 rounded-xl" />)}
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)}
         </div>
       ) : !charts?.length ? (
         <Card className="border-card-border">
@@ -250,12 +376,21 @@ export default function DashboardDetail() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {charts.map((chart) => (
             <Card key={chart.id} className="border-card-border">
-              <CardHeader className="pb-2 flex flex-row items-center justify-between">
-                <CardTitle className="text-sm font-semibold text-foreground">
-                  <span className="text-xs bg-muted text-muted-foreground px-2 py-0.5 rounded-full me-2 uppercase tracking-wide">
-                    {chart.type}
-                  </span>
-                </CardTitle>
+              <CardHeader className="pb-1 flex flex-row items-center justify-between">
+                <div className="flex items-center gap-2">
+                  {(() => {
+                    const opt = CHART_TYPE_OPTIONS.find((o) => o.value === chart.type);
+                    const Icon = opt?.Icon ?? BarChart2;
+                    return (
+                      <div className="flex items-center gap-1.5 bg-primary/10 text-primary px-2 py-0.5 rounded-full">
+                        <Icon className="h-3 w-3" />
+                        <span className="text-[11px] font-semibold uppercase tracking-wide">
+                          {isRtl ? opt?.labelAr : opt?.labelEn}
+                        </span>
+                      </div>
+                    );
+                  })()}
+                </div>
                 <Button
                   variant="ghost"
                   size="icon"
@@ -265,12 +400,18 @@ export default function DashboardDetail() {
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </CardHeader>
-              <CardContent>
+              <CardContent className="pt-1">
                 <ChartPreview
                   type={chart.type}
                   title={chart.title}
                   titleAr={chart.titleAr}
                   isRtl={isRtl}
+                />
+                <ChartTypeSwitcher
+                  chartId={chart.id}
+                  current={chart.type}
+                  isRtl={isRtl}
+                  dashboardId={numId}
                 />
               </CardContent>
             </Card>
@@ -278,6 +419,7 @@ export default function DashboardDetail() {
         </div>
       )}
 
+      {/* Add Chart Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
@@ -286,31 +428,51 @@ export default function DashboardDetail() {
           <div className="space-y-4 py-2">
             <div className="space-y-1.5">
               <Label>{t("charts.title")} (EN)</Label>
-              <Input value={chartTitle} onChange={(e) => setChartTitle(e.target.value)} placeholder="Monthly Revenue" />
+              <Input
+                value={chartTitle}
+                onChange={(e) => setChartTitle(e.target.value)}
+                placeholder="Monthly Revenue"
+              />
             </div>
             <div className="space-y-1.5">
               <Label>{t("charts.title")} (AR)</Label>
-              <Input value={chartTitleAr} onChange={(e) => setChartTitleAr(e.target.value)} placeholder="الإيرادات الشهرية" dir="rtl" />
+              <Input
+                value={chartTitleAr}
+                onChange={(e) => setChartTitleAr(e.target.value)}
+                placeholder="الإيرادات الشهرية"
+                dir="rtl"
+              />
             </div>
-            <div className="space-y-1.5">
+
+            {/* Visual chart type picker */}
+            <div className="space-y-2">
               <Label>{isRtl ? "نوع الرسم البياني" : "Chart Type"}</Label>
-              <Select value={chartType} onValueChange={setChartType}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {CHART_TYPES.map((type) => (
-                    <SelectItem key={type} value={type}>
-                      {t(`charts.${type}`)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="grid grid-cols-3 gap-2">
+                {CHART_TYPE_OPTIONS.map(({ value, labelEn, labelAr, Icon }) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setChartType(value)}
+                    className={cn(
+                      "flex flex-col items-center gap-2 p-3 rounded-xl border-2 transition-all text-sm font-medium",
+                      chartType === value
+                        ? "border-primary bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:bg-muted/40"
+                    )}
+                  >
+                    <Icon className={cn("h-5 w-5", chartType === value ? "text-primary" : "text-muted-foreground")} />
+                    <span className="text-[12px]">{isRtl ? labelAr : labelEn}</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
-            <Button onClick={handleCreate} disabled={!chartTitle.trim() || createChart.isPending}>
+            <Button
+              onClick={handleCreate}
+              disabled={!chartTitle.trim() || createChart.isPending}
+            >
               {createChart.isPending ? t("common.loading") : t("common.create")}
             </Button>
           </DialogFooter>
