@@ -54,7 +54,8 @@ router.put("/charts/:id", async (req, res) => {
     const body = UpdateChartBody.parse(req.body);
     const [updated] = await db.update(chartsTable).set(body).where(eq(chartsTable.id, id)).returning();
     if (!updated) return res.status(404).json({ error: "Not found" });
-    const data = UpdateChartResponse.parse(updated);
+    const sanitized = { ...updated, config: updated.config ?? undefined };
+    const data = UpdateChartResponse.parse(sanitized);
     res.json(data);
   } catch (err) {
     req.log.error({ err }, "Failed to update chart");

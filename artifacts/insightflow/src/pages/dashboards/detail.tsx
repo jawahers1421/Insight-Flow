@@ -7,6 +7,7 @@ import {
   useCreateChart,
   useDeleteChart,
   useUpdateChart,
+  useGetDataset,
   getGetDashboardQueryKey,
   getListChartsQueryKey,
 } from "@workspace/api-client-react";
@@ -23,6 +24,13 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import {
   BarChart,
   Bar,
@@ -46,13 +54,16 @@ import {
   Plus,
   Trash2,
   BarChart2,
-  BarChartHorizontal,
   LineChart as LineIcon,
   AreaChart as AreaIcon,
   PieChart as PieIcon,
   ScatterChart as ScatterIcon,
   Gauge,
   Loader2,
+  ArrowRightLeft,
+  Hash,
+  CalendarDays,
+  Tag,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +93,19 @@ const COLORS = [
 ];
 
 type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "kpi";
+type ColType = "number" | "date" | "category" | "text";
+
+interface DatasetColumn {
+  name: string;
+  type: ColType;
+}
+
+const COL_TYPE_ICON: Record<ColType, React.ElementType> = {
+  number: Hash,
+  date: CalendarDays,
+  category: Tag,
+  text: Tag,
+};
 
 const CHART_TYPE_OPTIONS: {
   value: ChartType;
@@ -188,7 +212,7 @@ function ChartPreview({
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium text-foreground">{label}</p>
-      <ResponsiveContainer width="100%" height={165}>
+      <ResponsiveContainer width="100%" height={155}>
         {chart}
       </ResponsiveContainer>
     </div>
@@ -260,6 +284,132 @@ function ChartTypeSwitcher({
   );
 }
 
+function ColumnSelector({
+  chartId,
+  chartType,
+  currentX,
+  currentY,
+  columns,
+  isRtl,
+  dashboardId,
+}: {
+  chartId: number;
+  chartType: string;
+  currentX?: string | null;
+  currentY?: string | null;
+  columns: DatasetColumn[];
+  isRtl: boolean;
+  dashboardId: number;
+}) {
+  const queryClient = useQueryClient();
+  const updateChart = useUpdateChart();
+
+  if (chartType === "kpi" || columns.length === 0) return null;
+
+  const numericCols = columns.filter((c) => c.type === "number");
+  const categoryCols = columns.filter((c) => c.type !== "number");
+
+  const isPieOrScatter = chartType === "pie" || chartType === "scatter";
+  const yLabel = isRtl ? "القيمة (Y)" : "Value (Y)";
+  const xLabel = isPieOrScatter
+    ? isRtl ? "التصنيف" : "Category"
+    : isRtl ? "المحور (X)" : "Axis (X)";
+
+  const handleChange = (field: "xColumn" | "yColumn", val: string) => {
+    updateChart.mutate(
+      { id: chartId, data: { [field]: val } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListChartsQueryKey(dashboardId) });
+        },
+      }
+    );
+  };
+
+  const renderColOption = (col: DatasetColumn) => {
+    const Icon = COL_TYPE_ICON[col.type] ?? Tag;
+    return (
+      <SelectItem key={col.name} value={col.name}>
+        <span className="flex items-center gap-1.5">
+          <Icon className="h-3 w-3 text-muted-foreground" />
+          {col.name}
+        </span>
+      </SelectItem>
+    );
+  };
+
+  return (
+    <div className="mt-2 pt-2 border-t border-border space-y-2">
+      <div className="flex items-center gap-1.5">
+        <ArrowRightLeft className="h-3 w-3 text-muted-foreground" />
+        <span className="text-[10px] text-muted-foreground uppercase tracking-wide">
+          {isRtl ? "المقارنة" : "Compare by"}
+        </span>
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        {/* X column */}
+        <div className="space-y-1">
+          <span className="text-[10px] text-muted-foreground font-medium">{xLabel}</span>
+          <Select
+            value={currentX ?? "__none__"}
+            onValueChange={(v) => handleChange("xColumn", v === "__none__" ? "" : v)}
+            disabled={updateChart.isPending}
+          >
+            <SelectTrigger className="h-7 text-xs">
+              <SelectValue placeholder={isRtl ? "اختر عموداً" : "Pick column"} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">
+                <span className="text-muted-foreground">{isRtl ? "— بلا —" : "— none —"}</span>
+              </SelectItem>
+              {(categoryCols.length > 0 ? categoryCols : columns).map(renderColOption)}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Y column */}
+        <div className="space-y-1">
+          <span className="text-[10px] text-muted-foreground font-medium">{yLabel}</span>
+          <Select
+            value={currentY ?? "__none__"}
+            onValueChange={(v) => handleChange("yColumn", v === "__none__" ? "" : v)}
+            disabled={updateChart.isPending}
+          >
+            <SelectTrigger className="h-7 text-xs">
+              <SelectValue placeholder={isRtl ? "اختر عموداً" : "Pick column"} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="__none__">
+                <span className="text-muted-foreground">{isRtl ? "— بلا —" : "— none —"}</span>
+              </SelectItem>
+              {(numericCols.length > 0 ? numericCols : columns).map(renderColOption)}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Active selection summary */}
+      {(currentX || currentY) && (
+        <div className="flex items-center gap-1.5 text-[10px] text-primary bg-primary/5 rounded-md px-2 py-1 flex-wrap">
+          {currentX && (
+            <span className="flex items-center gap-1">
+              <span className="font-medium">{isRtl ? "X:" : "X:"}</span>
+              {currentX}
+            </span>
+          )}
+          {currentX && currentY && <span className="text-muted-foreground">→</span>}
+          {currentY && (
+            <span className="flex items-center gap-1">
+              <span className="font-medium">{isRtl ? "Y:" : "Y:"}</span>
+              {currentY}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function DashboardDetail() {
   const { id } = useParams<{ id: string }>();
   const numId = Number(id);
@@ -273,13 +423,22 @@ export default function DashboardDetail() {
   const { data: charts, isLoading: chartsLoading } = useListCharts(numId, {
     query: { enabled: !!numId, queryKey: getListChartsQueryKey(numId) },
   });
+  const { data: dataset } = useGetDataset(dashboard?.datasetId ?? 0, {
+    query: { enabled: !!dashboard?.datasetId },
+  });
   const createChart = useCreateChart();
   const deleteChart = useDeleteChart();
+
+  const columns: DatasetColumn[] = (dataset?.columns ?? []) as DatasetColumn[];
+  const numericCols = columns.filter((c) => c.type === "number");
+  const categoryCols = columns.filter((c) => c.type !== "number");
 
   const [open, setOpen] = useState(false);
   const [chartTitle, setChartTitle] = useState("");
   const [chartTitleAr, setChartTitleAr] = useState("");
   const [chartType, setChartType] = useState<ChartType>("bar");
+  const [newXCol, setNewXCol] = useState<string>("");
+  const [newYCol, setNewYCol] = useState<string>("");
 
   const handleCreate = () => {
     if (!chartTitle.trim()) return;
@@ -290,6 +449,8 @@ export default function DashboardDetail() {
           title: chartTitle.trim(),
           titleAr: chartTitleAr.trim() || undefined,
           type: chartType,
+          xColumn: newXCol || undefined,
+          yColumn: newYCol || undefined,
           position: charts?.length ?? 0,
         },
       },
@@ -301,6 +462,8 @@ export default function DashboardDetail() {
           setChartTitle("");
           setChartTitleAr("");
           setChartType("bar");
+          setNewXCol("");
+          setNewYCol("");
         },
       }
     );
@@ -323,11 +486,23 @@ export default function DashboardDetail() {
       <div className="space-y-4">
         <Skeleton className="h-8 w-64" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)}
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-72 rounded-xl" />)}
         </div>
       </div>
     );
   }
+
+  const renderColOption = (col: DatasetColumn) => {
+    const Icon = COL_TYPE_ICON[col.type] ?? Tag;
+    return (
+      <SelectItem key={col.name} value={col.name}>
+        <span className="flex items-center gap-1.5">
+          <Icon className="h-3 w-3 text-muted-foreground" />
+          {col.name}
+        </span>
+      </SelectItem>
+    );
+  };
 
   return (
     <div className="space-y-6">
@@ -357,7 +532,7 @@ export default function DashboardDetail() {
       {/* Charts grid */}
       {chartsLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-64 rounded-xl" />)}
+          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-72 rounded-xl" />)}
         </div>
       ) : !charts?.length ? (
         <Card className="border-card-border">
@@ -390,6 +565,11 @@ export default function DashboardDetail() {
                       </div>
                     );
                   })()}
+                  {(chart.xColumn || chart.yColumn) && (
+                    <span className="text-[10px] text-muted-foreground">
+                      {[chart.xColumn, chart.yColumn].filter(Boolean).join(" → ")}
+                    </span>
+                  )}
                 </div>
                 <Button
                   variant="ghost"
@@ -413,6 +593,15 @@ export default function DashboardDetail() {
                   isRtl={isRtl}
                   dashboardId={numId}
                 />
+                <ColumnSelector
+                  chartId={chart.id}
+                  chartType={chart.type}
+                  currentX={chart.xColumn}
+                  currentY={chart.yColumn}
+                  columns={columns}
+                  isRtl={isRtl}
+                  dashboardId={numId}
+                />
               </CardContent>
             </Card>
           ))}
@@ -421,11 +610,12 @@ export default function DashboardDetail() {
 
       {/* Add Chart Dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{t("dashboards.addChart")}</DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
+            {/* Titles */}
             <div className="space-y-1.5">
               <Label>{t("charts.title")} (EN)</Label>
               <Input
@@ -444,7 +634,7 @@ export default function DashboardDetail() {
               />
             </div>
 
-            {/* Visual chart type picker */}
+            {/* Chart type grid */}
             <div className="space-y-2">
               <Label>{isRtl ? "نوع الرسم البياني" : "Chart Type"}</Label>
               <div className="grid grid-cols-3 gap-2">
@@ -466,6 +656,63 @@ export default function DashboardDetail() {
                 ))}
               </div>
             </div>
+
+            {/* Column selectors — only shown when dataset has columns & chart is not KPI */}
+            {columns.length > 0 && chartType !== "kpi" && (
+              <div className="space-y-2 rounded-xl border border-border p-3 bg-muted/30">
+                <div className="flex items-center gap-2">
+                  <ArrowRightLeft className="h-3.5 w-3.5 text-primary" />
+                  <Label className="text-xs font-semibold">
+                    {isRtl ? "المقارنة: قارن ماذا بماذا؟" : "Compare: what vs what?"}
+                  </Label>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-muted-foreground font-medium">
+                      {chartType === "pie" || chartType === "scatter"
+                        ? isRtl ? "التصنيف" : "Category"
+                        : isRtl ? "المحور X" : "X-Axis"}
+                    </span>
+                    <Select value={newXCol || "__none__"} onValueChange={(v) => setNewXCol(v === "__none__" ? "" : v)}>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder={isRtl ? "اختر عموداً" : "Pick column"} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">
+                          <span className="text-muted-foreground">{isRtl ? "— بلا —" : "— none —"}</span>
+                        </SelectItem>
+                        {(categoryCols.length > 0 ? categoryCols : columns).map(renderColOption)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-[11px] text-muted-foreground font-medium">
+                      {isRtl ? "القيمة Y" : "Y-Value"}
+                    </span>
+                    <Select value={newYCol || "__none__"} onValueChange={(v) => setNewYCol(v === "__none__" ? "" : v)}>
+                      <SelectTrigger className="h-8 text-xs">
+                        <SelectValue placeholder={isRtl ? "اختر عموداً" : "Pick column"} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="__none__">
+                          <span className="text-muted-foreground">{isRtl ? "— بلا —" : "— none —"}</span>
+                        </SelectItem>
+                        {(numericCols.length > 0 ? numericCols : columns).map(renderColOption)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                {(newXCol || newYCol) && (
+                  <p className="text-[10px] text-primary">
+                    {newXCol && newYCol
+                      ? `${newXCol} → ${newYCol}`
+                      : newXCol
+                      ? `X: ${newXCol}`
+                      : `Y: ${newYCol}`}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
