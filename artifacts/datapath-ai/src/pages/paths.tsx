@@ -102,7 +102,7 @@ export default function Paths() {
               </div>
               <div className="space-y-2">
                 {analystModules.map((mod, i) => (
-                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={gameState.xp >= mod.minXp} />
+                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={true} />
                 ))}
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function Paths() {
               </div>
               <div className="space-y-2">
                 {engineerModules.map((mod, i) => (
-                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={gameState.xp >= mod.minXp} />
+                  <ModuleCard key={mod.id} module={mod} index={i} unlocked={true} />
                 ))}
               </div>
             </div>
