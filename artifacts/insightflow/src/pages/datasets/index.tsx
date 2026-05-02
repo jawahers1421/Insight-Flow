@@ -175,12 +175,14 @@ export default function Datasets() {
           }));
           createDataset.mutate(
             {
-              name: file.name.replace(/\.csv$/i, ""),
-              fileName: file.name,
-              fileSize: file.size,
-              rowCount: rows.length,
-              columnCount: headers.length,
-              columns,
+              data: {
+                name: file.name.replace(/\.csv$/i, ""),
+                fileName: file.name,
+                fileSize: file.size,
+                rowCount: rows.length,
+                columnCount: headers.length,
+                columns,
+              },
             },
             {
               onSuccess: (newDataset) => {
