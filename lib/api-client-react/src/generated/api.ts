@@ -25,10 +25,13 @@ import type {
   Dashboard,
   Dataset,
   GenerateInsightsBody,
+  GetDatasetRowsResponse,
   HealthStatus,
   Insight,
   ListInsightsParams,
   Preferences,
+  SaveDatasetRowsBody,
+  SaveDatasetRowsResponse,
   SummaryStats,
   UpdateChartBody,
   UpdateDashboardBody,
@@ -611,6 +614,180 @@ export const useDeleteDataset = <
 > => {
   return useMutation(getDeleteDatasetMutationOptions(options));
 };
+
+/**
+ * @summary Save parsed CSV rows for a dataset
+ */
+export const getSaveDatasetRowsUrl = (id: number) => {
+  return `/api/datasets/${id}/rows`;
+};
+
+export const saveDatasetRows = async (
+  id: number,
+  saveDatasetRowsBody: SaveDatasetRowsBody,
+  options?: RequestInit,
+): Promise<SaveDatasetRowsResponse> => {
+  return customFetch<SaveDatasetRowsResponse>(getSaveDatasetRowsUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(saveDatasetRowsBody),
+  });
+};
+
+export const getSaveDatasetRowsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDatasetRows>>,
+    TError,
+    { id: number; data: BodyType<SaveDatasetRowsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof saveDatasetRows>>,
+  TError,
+  { id: number; data: BodyType<SaveDatasetRowsBody> },
+  TContext
+> => {
+  const mutationKey = ["saveDatasetRows"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof saveDatasetRows>>,
+    { id: number; data: BodyType<SaveDatasetRowsBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return saveDatasetRows(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SaveDatasetRowsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof saveDatasetRows>>
+>;
+export type SaveDatasetRowsMutationBody = BodyType<SaveDatasetRowsBody>;
+export type SaveDatasetRowsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Save parsed CSV rows for a dataset
+ */
+export const useSaveDatasetRows = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof saveDatasetRows>>,
+    TError,
+    { id: number; data: BodyType<SaveDatasetRowsBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof saveDatasetRows>>,
+  TError,
+  { id: number; data: BodyType<SaveDatasetRowsBody> },
+  TContext
+> => {
+  return useMutation(getSaveDatasetRowsMutationOptions(options));
+};
+
+/**
+ * @summary Get stored rows for a dataset
+ */
+export const getGetDatasetRowsUrl = (id: number) => {
+  return `/api/datasets/${id}/rows`;
+};
+
+export const getDatasetRows = async (
+  id: number,
+  options?: RequestInit,
+): Promise<GetDatasetRowsResponse> => {
+  return customFetch<GetDatasetRowsResponse>(getGetDatasetRowsUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetDatasetRowsQueryKey = (id: number) => {
+  return [`/api/datasets/${id}/rows`] as const;
+};
+
+export const getGetDatasetRowsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDatasetRows>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDatasetRows>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetDatasetRowsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getDatasetRows>>> = ({
+    signal,
+  }) => getDatasetRows(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDatasetRows>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetDatasetRowsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getDatasetRows>>
+>;
+export type GetDatasetRowsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get stored rows for a dataset
+ */
+
+export function useGetDatasetRows<
+  TData = Awaited<ReturnType<typeof getDatasetRows>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getDatasetRows>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetDatasetRowsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary List all dashboards

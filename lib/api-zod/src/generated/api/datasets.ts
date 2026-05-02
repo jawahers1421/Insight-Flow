@@ -87,3 +87,26 @@ export const GetDatasetResponse = zod.object({
 export const DeleteDatasetParams = zod.object({
   id: zod.coerce.number(),
 });
+
+/**
+ * @summary Save parsed CSV rows for a dataset
+ */
+export const SaveDatasetRowsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const SaveDatasetRowsBody = zod.object({
+  rows: zod.array(zod.record(zod.string(), zod.unknown())),
+});
+
+/**
+ * @summary Get stored rows for a dataset
+ */
+export const GetDatasetRowsParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetDatasetRowsResponse = zod.object({
+  datasetId: zod.number(),
+  rows: zod.array(zod.record(zod.string(), zod.unknown())),
+});

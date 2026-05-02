@@ -5,6 +5,7 @@ import {
   useListDatasets,
   useCreateDataset,
   useDeleteDataset,
+  useSaveDatasetRows,
   getListDatasetsQueryKey,
   getListDashboardsQueryKey,
 } from "@workspace/api-client-react";
@@ -87,6 +88,7 @@ export default function Datasets() {
   const { data: datasets, isLoading } = useListDatasets({ query: { queryKey: getListDatasetsQueryKey() } });
   const createDataset = useCreateDataset();
   const deleteDataset = useDeleteDataset();
+  const saveRows = useSaveDatasetRows();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [deleteId, setDeleteId] = useState<number | null>(null);
@@ -195,6 +197,10 @@ export default function Datasets() {
             {
               onSuccess: (newDataset) => {
                 queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() });
+                saveRows.mutate(
+                  { id: newDataset.id, data: { rows } },
+                  { onError: () => {} }
+                );
                 runAIAnalysis(newDataset.id, newDataset.name);
               },
               onError: () => {

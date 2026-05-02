@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useParams, Link } from "wouter";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,9 +8,13 @@ import {
   useDeleteChart,
   useUpdateChart,
   useGetDataset,
+  useGetDatasetRows,
+  useSaveDatasetRows,
   getGetDashboardQueryKey,
   getListChartsQueryKey,
+  getGetDatasetRowsQueryKey,
 } from "@workspace/api-client-react";
+import Papa from "papaparse";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -64,10 +68,19 @@ import {
   Hash,
   CalendarDays,
   Tag,
+  Upload,
+  CheckCircle2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const DEMO_DATA = [
+const COLORS = [
+  "hsl(243,75%,59%)",
+  "hsl(181,74%,39%)",
+  "hsl(200,90%,40%)",
+  "hsl(260,60%,60%)",
+];
+
+const FALLBACK_DATA = [
   { name: "Jan", value: 4200 },
   { name: "Feb", value: 3800 },
   { name: "Mar", value: 5200 },
@@ -75,22 +88,51 @@ const DEMO_DATA = [
   { name: "May", value: 6100 },
   { name: "Jun", value: 5800 },
 ];
-const PIE_DATA = [
-  { name: "North", value: 42 },
-  { name: "South", value: 28 },
-  { name: "East", value: 18 },
-  { name: "West", value: 12 },
+const FALLBACK_PIE = [
+  { name: "A", value: 40 },
+  { name: "B", value: 30 },
+  { name: "C", value: 20 },
+  { name: "D", value: 10 },
 ];
-const SCATTER_DATA = [
-  { x: 10, y: 30 }, { x: 40, y: 60 }, { x: 20, y: 45 },
-  { x: 60, y: 80 }, { x: 35, y: 55 }, { x: 75, y: 90 },
-];
-const COLORS = [
-  "hsl(243,75%,59%)",
-  "hsl(181,74%,39%)",
-  "hsl(200,90%,40%)",
-  "hsl(260,60%,60%)",
-];
+
+function prepareChartData(
+  rows: Record<string, unknown>[],
+  xCol?: string | null,
+  yCol?: string | null
+): { name: string; value: number }[] {
+  if (!rows.length || !xCol || !yCol) return [];
+  return rows
+    .slice(0, 200)
+    .map((r) => ({
+      name: String(r[xCol] ?? ""),
+      value: Number(r[yCol]) || 0,
+    }))
+    .filter((d) => d.name !== "");
+}
+
+function prepareScatterData(
+  rows: Record<string, unknown>[],
+  xCol?: string | null,
+  yCol?: string | null
+): { x: number; y: number }[] {
+  if (!rows.length || !xCol || !yCol) return [];
+  return rows
+    .slice(0, 200)
+    .map((r) => ({ x: Number(r[xCol]) || 0, y: Number(r[yCol]) || 0 }));
+}
+
+function calcKpiValue(
+  rows: Record<string, unknown>[],
+  yCol?: string | null
+): string {
+  if (!rows.length || !yCol) return "—";
+  const nums = rows.map((r) => Number(r[yCol])).filter((n) => !isNaN(n));
+  if (!nums.length) return "—";
+  const sum = nums.reduce((a, b) => a + b, 0);
+  if (sum >= 1_000_000) return `${(sum / 1_000_000).toFixed(1)}M`;
+  if (sum >= 1_000) return `${(sum / 1_000).toFixed(1)}K`;
+  return sum.toFixed(0);
+}
 
 type ChartType = "bar" | "line" | "pie" | "area" | "scatter" | "kpi";
 type ColType = "number" | "date" | "category" | "text";
@@ -125,20 +167,38 @@ function ChartPreview({
   type,
   title,
   titleAr,
+  xColumn,
+  yColumn,
+  rows,
   isRtl,
 }: {
   type: string;
   title: string;
   titleAr?: string | null;
+  xColumn?: string | null;
+  yColumn?: string | null;
+  rows?: Record<string, unknown>[];
   isRtl: boolean;
 }) {
   const label = isRtl ? (titleAr ?? title) : title;
+  const safeRows = rows ?? [];
+  const hasReal = safeRows.length > 0 && !!xColumn && !!yColumn;
+
+  const chartData = hasReal ? prepareChartData(safeRows, xColumn, yColumn) : FALLBACK_DATA;
+  const pieData = hasReal
+    ? prepareChartData(safeRows, xColumn, yColumn).slice(0, 8)
+    : FALLBACK_PIE;
+  const scatterData = hasReal ? prepareScatterData(safeRows, xColumn, yColumn) : [];
+  const kpiVal = hasReal ? calcKpiValue(safeRows, yColumn) : "—";
+
+  const isDemo = !hasReal;
 
   if (type === "kpi") {
     return (
       <div className="flex flex-col items-center justify-center h-40 py-4">
-        <p className="text-4xl font-bold text-primary">$52.4K</p>
+        <p className="text-4xl font-bold text-primary">{kpiVal}</p>
         <p className="text-sm text-muted-foreground mt-2 text-center">{label}</p>
+        {isDemo && <span className="text-[10px] text-muted-foreground mt-1 italic">demo</span>}
       </div>
     );
   }
@@ -147,60 +207,61 @@ function ChartPreview({
     switch (type) {
       case "bar":
         return (
-          <BarChart data={DEMO_DATA}>
+          <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} tickFormatter={(v) => String(v).slice(0, 8)} />
             <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip />
+            <Tooltip formatter={(v) => [v, yColumn ?? "value"]} labelFormatter={(l) => String(l)} />
             <Bar dataKey="value" fill={COLORS[0]} radius={[3, 3, 0, 0]} />
           </BarChart>
         );
       case "line":
         return (
-          <LineChart data={DEMO_DATA}>
+          <LineChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} tickFormatter={(v) => String(v).slice(0, 8)} />
             <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip />
-            <Line type="monotone" dataKey="value" stroke={COLORS[0]} strokeWidth={2} dot={{ r: 3 }} />
+            <Tooltip formatter={(v) => [v, yColumn ?? "value"]} />
+            <Line type="monotone" dataKey="value" stroke={COLORS[0]} strokeWidth={2} dot={chartData.length < 40 ? { r: 2 } : false} />
           </LineChart>
         );
       case "area":
         return (
-          <AreaChart data={DEMO_DATA}>
+          <AreaChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} tickFormatter={(v) => String(v).slice(0, 8)} />
             <YAxis tick={{ fontSize: 10 }} />
-            <Tooltip />
+            <Tooltip formatter={(v) => [v, yColumn ?? "value"]} />
             <Area type="monotone" dataKey="value" stroke={COLORS[0]} fill={`${COLORS[0]}33`} strokeWidth={2} />
           </AreaChart>
         );
       case "pie":
         return (
           <PieChart>
-            <Pie data={PIE_DATA} cx="50%" cy="50%" outerRadius={65} dataKey="value" label={({ name }) => name}>
-              {PIE_DATA.map((_, i) => (
+            <Pie data={pieData} cx="50%" cy="50%" outerRadius={65} dataKey="value"
+              label={pieData.length <= 6 ? ({ name }) => String(name).slice(0, 10) : false}>
+              {pieData.map((_, i) => (
                 <Cell key={i} fill={COLORS[i % COLORS.length]} />
               ))}
             </Pie>
-            <Tooltip />
+            <Tooltip formatter={(v, n) => [v, n]} />
           </PieChart>
         );
       case "scatter":
         return (
           <ScatterChart>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="x" tick={{ fontSize: 10 }} name="X" />
-            <YAxis dataKey="y" tick={{ fontSize: 10 }} name="Y" />
+            <XAxis dataKey="x" tick={{ fontSize: 10 }} name={xColumn ?? "X"} />
+            <YAxis dataKey="y" tick={{ fontSize: 10 }} name={yColumn ?? "Y"} />
             <Tooltip cursor={{ strokeDasharray: "3 3" }} />
-            <Scatter data={SCATTER_DATA} fill={COLORS[0]} />
+            <Scatter data={scatterData.length ? scatterData : [{ x: 0, y: 0 }]} fill={COLORS[0]} />
           </ScatterChart>
         );
       default:
         return (
-          <BarChart data={DEMO_DATA}>
+          <BarChart data={chartData}>
             <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-            <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+            <XAxis dataKey="name" tick={{ fontSize: 10 }} tickFormatter={(v) => String(v).slice(0, 8)} />
             <YAxis tick={{ fontSize: 10 }} />
             <Tooltip />
             <Bar dataKey="value" fill={COLORS[1]} radius={[3, 3, 0, 0]} />
@@ -210,8 +271,15 @@ function ChartPreview({
   })();
 
   return (
-    <div className="space-y-1.5">
-      <p className="text-sm font-medium text-foreground">{label}</p>
+    <div className="space-y-1">
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        {isDemo && (
+          <span className="text-[10px] text-muted-foreground italic bg-muted px-1.5 py-0.5 rounded">
+            demo
+          </span>
+        )}
+      </div>
       <ResponsiveContainer width="100%" height={155}>
         {chart}
       </ResponsiveContainer>
@@ -426,8 +494,46 @@ export default function DashboardDetail() {
   const { data: dataset } = useGetDataset(dashboard?.datasetId ?? 0, {
     query: { enabled: !!dashboard?.datasetId },
   });
+  const { data: datasetRowsData } = useGetDatasetRows(dashboard?.datasetId ?? 0, {
+    query: { enabled: !!dashboard?.datasetId },
+  });
+  const dataRows = (datasetRowsData?.rows ?? []) as Record<string, unknown>[];
+  const hasRealData = dataRows.length > 0;
   const createChart = useCreateChart();
   const deleteChart = useDeleteChart();
+  const saveRows = useSaveDatasetRows();
+  const csvInputRef = useRef<HTMLInputElement>(null);
+  const [csvUploading, setCsvUploading] = useState(false);
+  const [csvSuccess, setCsvSuccess] = useState(false);
+
+  const handleLinkCsv = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !dashboard?.datasetId) return;
+    setCsvUploading(true);
+    setCsvSuccess(false);
+    Papa.parse(file, {
+      header: true,
+      skipEmptyLines: true,
+      complete: (result) => {
+        const rows = result.data as Record<string, unknown>[];
+        saveRows.mutate(
+          { id: dashboard.datasetId!, data: { rows } },
+          {
+            onSuccess: () => {
+              queryClient.invalidateQueries({
+                queryKey: getGetDatasetRowsQueryKey(dashboard.datasetId!),
+              });
+              setCsvSuccess(true);
+              setCsvUploading(false);
+              setTimeout(() => setCsvSuccess(false), 3000);
+            },
+            onError: () => setCsvUploading(false),
+          }
+        );
+      },
+    });
+    e.target.value = "";
+  }, [dashboard?.datasetId, saveRows, queryClient]);
 
   const columns: DatasetColumn[] = (dataset?.columns ?? []) as DatasetColumn[];
   const numericCols = columns.filter((c) => c.type === "number");
@@ -523,11 +629,60 @@ export default function DashboardDetail() {
             )}
           </div>
         </div>
-        <Button onClick={() => setOpen(true)} className="gap-2" size="sm">
-          <Plus className="h-4 w-4" />
-          {t("dashboards.addChart")}
-        </Button>
+        <div className="flex items-center gap-2">
+          {dashboard?.datasetId && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={() => csvInputRef.current?.click()}
+              disabled={csvUploading}
+            >
+              {csvUploading ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : csvSuccess ? (
+                <CheckCircle2 className="h-4 w-4 text-green-500" />
+              ) : (
+                <Upload className="h-4 w-4" />
+              )}
+              {isRtl
+                ? csvSuccess ? "تم ربط البيانات" : "ربط بيانات CSV"
+                : csvSuccess ? "Data linked!" : "Link CSV data"}
+            </Button>
+          )}
+          <Button onClick={() => setOpen(true)} className="gap-2" size="sm">
+            <Plus className="h-4 w-4" />
+            {t("dashboards.addChart")}
+          </Button>
+        </div>
       </div>
+
+      {/* Hidden CSV input */}
+      <input
+        ref={csvInputRef}
+        type="file"
+        accept=".csv"
+        className="hidden"
+        onChange={handleLinkCsv}
+      />
+
+      {/* Demo data banner */}
+      {!hasRealData && !!charts?.length && dashboard?.datasetId && (
+        <div className="flex items-center gap-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-lg px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+          <Upload className="h-4 w-4 shrink-0" />
+          <span className="flex-1">
+            {isRtl
+              ? "الرسوم تعرض بيانات تجريبية. اضغط \"ربط بيانات CSV\" لرفع ملف البيانات الحقيقية."
+              : 'Charts show demo data. Click "Link CSV data" to upload your real data file.'}
+          </span>
+          <button
+            className="underline font-medium shrink-0 hover:opacity-80"
+            onClick={() => csvInputRef.current?.click()}
+          >
+            {isRtl ? "رفع الآن" : "Upload now"}
+          </button>
+        </div>
+      )}
 
       {/* Charts grid */}
       {chartsLoading ? (
@@ -585,6 +740,9 @@ export default function DashboardDetail() {
                   type={chart.type}
                   title={chart.title}
                   titleAr={chart.titleAr}
+                  xColumn={chart.xColumn}
+                  yColumn={chart.yColumn}
+                  rows={dataRows}
                   isRtl={isRtl}
                 />
                 <ChartTypeSwitcher

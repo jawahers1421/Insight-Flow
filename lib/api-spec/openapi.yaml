@@ -130,6 +130,48 @@ paths:
         "204":
           description: Deleted
 
+  /datasets/{id}/rows:
+    post:
+      operationId: saveDatasetRows
+      tags: [datasets]
+      summary: Save parsed CSV rows for a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveDatasetRowsBody"
+      responses:
+        "201":
+          description: Rows saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SaveDatasetRowsResponse"
+    get:
+      operationId: getDatasetRows
+      tags: [datasets]
+      summary: Get stored rows for a dataset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dataset rows
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GetDatasetRowsResponse"
+
   /dashboards:
     get:
       operationId: listDashboards
@@ -610,6 +652,42 @@ components:
           additionalProperties: {}
         position:
           type: integer
+
+    SaveDatasetRowsBody:
+      type: object
+      required:
+        - rows
+      properties:
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+
+    SaveDatasetRowsResponse:
+      type: object
+      required:
+        - datasetId
+        - rowCount
+      properties:
+        datasetId:
+          type: integer
+        rowCount:
+          type: integer
+
+    GetDatasetRowsResponse:
+      type: object
+      required:
+        - datasetId
+        - rows
+      properties:
+        datasetId:
+          type: integer
+        rows:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
 
     Insight:
       type: object

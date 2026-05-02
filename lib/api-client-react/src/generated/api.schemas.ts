@@ -201,6 +201,24 @@ export interface UpdateChartBody {
   position?: number;
 }
 
+export type SaveDatasetRowsBodyRowsItem = { [key: string]: unknown };
+
+export interface SaveDatasetRowsBody {
+  rows: SaveDatasetRowsBodyRowsItem[];
+}
+
+export interface SaveDatasetRowsResponse {
+  datasetId: number;
+  rowCount: number;
+}
+
+export type GetDatasetRowsResponseRowsItem = { [key: string]: unknown };
+
+export interface GetDatasetRowsResponse {
+  datasetId: number;
+  rows: GetDatasetRowsResponseRowsItem[];
+}
+
 export type InsightType = (typeof InsightType)[keyof typeof InsightType];
 
 export const InsightType = {
