@@ -6,6 +6,7 @@ import {
   useCreateDataset,
   useDeleteDataset,
   getListDatasetsQueryKey,
+  getListDashboardsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,7 +22,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Upload, Trash2, Database, ChevronRight, File, Sparkles, CheckCircle2, Loader2, TrendingUp, Search, AlertTriangle, BookOpen } from "lucide-react";
+import { Upload, Trash2, Database, ChevronRight, File, Sparkles, CheckCircle2, Loader2, TrendingUp, Search, AlertTriangle, BookOpen, LayoutDashboard, BarChart2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import Papa from "papaparse";
 
@@ -58,6 +59,8 @@ interface AnalysisState {
   }>;
   datasetId: number | null;
   datasetName: string;
+  dashboardId: number | null;
+  chartCount: number;
 }
 
 const TYPE_ICONS: Record<string, React.ElementType> = {
@@ -97,6 +100,8 @@ export default function Datasets() {
     insights: [],
     datasetId: null,
     datasetName: "",
+    dashboardId: null,
+    chartCount: 0,
   });
 
   const runAIAnalysis = useCallback(async (datasetId: number, datasetName: string) => {
@@ -133,8 +138,11 @@ export default function Datasets() {
                 message: payload.message,
                 messageAr: payload.messageAr,
                 insights: payload.insights ?? [],
+                dashboardId: payload.dashboardId ?? null,
+                chartCount: payload.chartCount ?? 0,
               }));
               queryClient.invalidateQueries({ queryKey: getListDatasetsQueryKey() });
+              queryClient.invalidateQueries({ queryKey: getListDashboardsQueryKey() });
             } else {
               setAnalysis((prev) => ({
                 ...prev,
@@ -160,7 +168,7 @@ export default function Datasets() {
 
   const processFile = useCallback(
     (file: File) => {
-      setAnalysis({ step: "reading", message: "Parsing CSV file…", messageAr: "قراءة ملف CSV…", insights: [], datasetId: null, datasetName: file.name });
+      setAnalysis({ step: "reading", message: "Parsing CSV file…", messageAr: "قراءة ملف CSV…", insights: [], datasetId: null, datasetName: file.name, dashboardId: null, chartCount: 0 });
 
       Papa.parse(file, {
         header: true,
@@ -379,14 +387,26 @@ export default function Datasets() {
                     );
                   })}
                 </div>
-                {analysis.datasetId && (
-                  <Link href={`/datasets/${analysis.datasetId}`}>
-                    <Button size="sm" variant="outline" className="w-full mt-2 gap-2">
-                      <ChevronRight className="h-3.5 w-3.5" />
-                      {isRtl ? "عرض تفاصيل البيانات" : "View Full Dataset Details"}
-                    </Button>
-                  </Link>
-                )}
+                <div className="flex gap-2 mt-2">
+                  {analysis.dashboardId && (
+                    <Link href={`/dashboards/${analysis.dashboardId}`} className="flex-1">
+                      <Button size="sm" className="w-full gap-2 bg-primary text-primary-foreground hover:bg-primary/90">
+                        <LayoutDashboard className="h-3.5 w-3.5" />
+                        {isRtl
+                          ? `فتح الداش بورد (${analysis.chartCount} مخططات)`
+                          : `Open Dashboard (${analysis.chartCount} charts)`}
+                      </Button>
+                    </Link>
+                  )}
+                  {analysis.datasetId && (
+                    <Link href={`/datasets/${analysis.datasetId}`} className={analysis.dashboardId ? "" : "flex-1"}>
+                      <Button size="sm" variant="outline" className="w-full gap-2">
+                        <ChevronRight className="h-3.5 w-3.5" />
+                        {isRtl ? "تفاصيل البيانات" : "Dataset Details"}
+                      </Button>
+                    </Link>
+                  )}
+                </div>
               </div>
             )}
 
