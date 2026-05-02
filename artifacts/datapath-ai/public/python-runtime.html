@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"/></head>
+<body>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.27.3/full/pyodide.js"></script>
+<script>
+(async () => {
+  const send = (msg) => window.parent.postMessage(msg, "*");
+
+  send({ type: "status", status: "loading-python" });
+
+  let pyodide;
+  try {
+    pyodide = await loadPyodide({
+      indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.3/full/",
+    });
+    send({ type: "status", status: "ready" });
+  } catch (e) {
+    send({ type: "error", error: String(e) });
+    return;
+  }
+
+  window.addEventListener("message", async (ev) => {
+    const { type, id, code } = ev.data || {};
+    if (type !== "run" || typeof code !== "string") return;
+
+    send({ type: "running", id });
+
+    // Lazy-load packages used in the code
+    try { await pyodide.loadPackagesFromImports(code); } catch(_) {}
+
+    const wrapped = `
+import sys as _sys
+from io import StringIO as _SIO
+_buf = _SIO()
+_prev = _sys.stdout
+_sys.stdout = _buf
+_err = None
+try:
+    exec(${JSON.stringify(code)}, {})
+except Exception as _e:
+    import traceback as _tb
+    _err = _tb.format_exc()
+finally:
+    _sys.stdout = _prev
+_buf.getvalue() if _err is None else _err
+`.trim();
+
+    try {
+      const out = await pyodide.runPythonAsync(wrapped);
+      send({ type: "result", id, output: String(out ?? "") || "(no output)" });
+    } catch (e) {
+      send({ type: "result", id, output: "⚠ Error:\n" + String(e) });
+    }
+  });
+})();
+</script>
+</body>
+</html>
