@@ -407,7 +407,7 @@ export default function Datasets() {
                   {analysis.datasetId && (
                     <Link href={`/datasets/${analysis.datasetId}`} className={analysis.dashboardId ? "" : "flex-1"}>
                       <Button size="sm" variant="outline" className="w-full gap-2">
-                        <ChevronRight className="h-3.5 w-3.5" />
+                        <ChevronRight className={cn("h-3.5 w-3.5 transition-transform", isRtl && "rotate-180")} />
                         {isRtl ? "تفاصيل البيانات" : "Dataset Details"}
                       </Button>
                     </Link>
@@ -479,7 +479,7 @@ export default function Datasets() {
                     </Button>
                     <Link href={`/datasets/${ds.id}`}>
                       <Button variant="ghost" size="icon" className="h-8 w-8">
-                        <ChevronRight className="h-4 w-4" />
+                        <ChevronRight className={cn("h-4 w-4 transition-transform", isRtl && "rotate-180")} />
                       </Button>
                     </Link>
                   </div>

@@ -108,7 +108,7 @@ export default function Dashboards() {
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      <ChevronRight className={cn("h-4 w-4 text-muted-foreground transition-transform", isRtl && "rotate-180")} />
                     </div>
                   </div>
                   <div className="mt-3">

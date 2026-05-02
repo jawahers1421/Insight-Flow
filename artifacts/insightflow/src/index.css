@@ -200,6 +200,18 @@ html[dir='rtl'] {
   --app-font-sans: 'Cairo', sans-serif;
 }
 
+.font-cairo {
+  font-family: 'Cairo', sans-serif;
+}
+
+html[dir='rtl'] body {
+  text-align: right;
+}
+
+html[dir='rtl'] .rtl-flip {
+  transform: scaleX(-1);
+}
+
 @layer base {
   * {
     @apply border-border;

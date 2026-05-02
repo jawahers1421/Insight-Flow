@@ -27,7 +27,9 @@ function AppContent() {
   useEffect(() => {
     if (preferences) {
       i18n.changeLanguage(preferences.language);
-      document.documentElement.dir = preferences.language === "ar" ? "rtl" : "ltr";
+      const isAr = preferences.language === "ar";
+      document.documentElement.dir = isAr ? "rtl" : "ltr";
+      document.documentElement.lang = preferences.language;
       setTheme(preferences.theme);
     }
   }, [preferences, i18n, setTheme]);
