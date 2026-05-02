@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,17 @@ export default function Layout({ children }: LayoutProps) {
   const { t, i18n } = useTranslation();
   const isRtl = i18n.language === "ar";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    if (isRtl) {
+      html.setAttribute("dir", "rtl");
+      html.setAttribute("lang", "ar");
+    } else {
+      html.setAttribute("dir", "ltr");
+      html.setAttribute("lang", "en");
+    }
+  }, [isRtl]);
 
   const toggleLanguage = () => {
     i18n.changeLanguage(isRtl ? "en" : "ar");
